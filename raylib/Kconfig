@@ -64,10 +64,10 @@ menu "Raylib"
         bool "Enable gesture detection (tap, hold, drag, swipe, pinch)"
         default n
         help
-            Compile in raylib's gesture system (rgestures). The port feeds it
-            touch edges derived from each frame's input snapshot. At runtime use
-            SetGesturesEnabled() and IsGestureDetected()/GetGestureDetected() to
-            select and read gestures.
+            Compile in raylib's gesture system (rgestures), fed from each
+            frame's polled touch snapshot. At runtime use SetGesturesEnabled()
+            and IsGestureDetected()/GetGestureDetected() to select and read
+            gestures.
 
     menu "Resource loaders"
 

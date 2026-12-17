@@ -21,15 +21,15 @@ sequenceDiagram
     APP->>APP: Read GetTouch* / GetMouse* / GetGesture* from previous poll
     APP->>RL: BeginDrawing() ... EndDrawing()
     RL->>RL: SwapScreenBuffer() + frame pacing (display path)
-    RL->>RL: PollInputEvents(): snapshot previous input, UpdateGestures() if enabled
+    RL->>RL: PollInputEvents(): snapshot previous input
     RL->>IN: poll registered touch input, if any
     IN->>CB: poll_cb(input, frame, user_data)
     CB-->>IN: fill frame (zeroed by component, count 0 = no fingers)
     IN->>IN: cap count at ESP_RAYLIB_MAX_TOUCH_POINTS, then SWAP_XY → scale → clamp → mirror
     IN-->>RL: transformed frame
     RL->>RL: stabilize surviving finger slots and write CORE.Input.Touch
-    RL->>RL: diff track IDs into DOWN / UP / MOVE edges (if SUPPORT_GESTURES_SYSTEM)
     RL->>RL: primary-finger mouse bridge (GetMousePosition / left button)
+    RL->>RL: normalize touch points and UpdateGestures() (if SUPPORT_GESTURES_SYSTEM)
     RL-->>APP: next frame reads fresh input
 ```
 
@@ -56,7 +56,7 @@ Raylib still polls once per frame either way (during `EndDrawing()`), so the sce
 
 ## Reading touch and mouse state in your scene
 
-All points are available through raylib's multi-touch API. The primary finger is **also** mirrored to raylib's left mouse button (`MOUSE_BUTTON_LEFT`), so single-touch apps and existing desktop raylib examples work without modification. A second finger does not assert `MOUSE_BUTTON_RIGHT`; read it with `GetTouchPosition()`.
+All points are available through raylib's multi-touch API. The primary finger is **also** mirrored to raylib's left mouse button (`MOUSE_BUTTON_LEFT`), so single-touch apps and existing desktop raylib examples work without modification. Read multi-touch points with `GetTouchPointCount()` and `GetTouchPosition()`.
 
 ```c
 /* Single-touch via mouse API */
@@ -109,7 +109,7 @@ flowchart LR
 
 Only one touch input device is currently supported. A second [esp_raylib_add_touch_input()](api.md#function-esp_raylib_add_touch_input) call returns `NULL`, matching the single-display rule.
 
-Set `frame->points[i].id` from your driver's track ID (any `int` value). IDs are passed through unchanged to `GetTouchPointId()`, so currently active points must have stable, distinct IDs; this lets the primary-finger handoff and gesture edge synthesis match fingers across frames. Points beyond [ESP_RAYLIB_MAX_TOUCH_POINTS](api.md#define-esp_raylib_max_touch_points) are dropped.
+Set `frame->points[i].id` from your driver's track ID (any `int` value). IDs are passed through unchanged to `GetTouchPointId()`, so currently active points must have stable, distinct IDs; this lets the primary-finger handoff and slot stabilization match fingers across frames. Points beyond [ESP_RAYLIB_MAX_TOUCH_POINTS](api.md#define-esp_raylib_max_touch_points) are dropped.
 
 ## Unregistering
 

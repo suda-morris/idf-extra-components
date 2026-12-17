@@ -77,7 +77,6 @@ set(_raylib_defs
     SUPPORT_SCREEN_CAPTURE=0
     SUPPORT_COMPRESSION_API=0
     SUPPORT_AUTOMATION_EVENTS=0
-    SUPPORT_CLIPBOARD_IMAGE=0
 
     # Nothing on this target exports or procedurally generates images.
     SUPPORT_IMAGE_EXPORT=0
@@ -122,7 +121,6 @@ if(CONFIG_RAYLIB_ENABLE_GESTURES)
 else()
     list(APPEND _raylib_defs SUPPORT_GESTURES_SYSTEM=0)
 endif()
-list(APPEND _raylib_defs SUPPORT_MOUSE_GESTURES=0)
 
 foreach(_target raylib ${COMPONENT_LIB})
     target_compile_definitions(${_target} PRIVATE ${_raylib_defs})

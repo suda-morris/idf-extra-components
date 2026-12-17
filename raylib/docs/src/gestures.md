@@ -4,7 +4,7 @@ raylib's gesture engine recognizes higher-level touch interactions — tap, doub
 
 It is **off by default** to save flash when unused. Enable `CONFIG_RAYLIB_ENABLE_GESTURES` under **Component config → Raylib** in `menuconfig` to compile it in — no extra `esp_raylib` API calls are needed.
 
-Each frame, `PollInputEvents()` compares the newly polled track IDs with the previous frame and feeds raylib synthetic `DOWN`, `UP`, and `MOVE` events (`ProcessGestureEvent()`), so your code uses raylib's standard `GetGestureDetected()` / `IsGestureDetected()` API directly. See [Touch Input](touch-input.md#architecture-and-per-frame-lifecycle) for the exact per-frame order.
+Each frame, `EndDrawing()` calls `PollInputEvents()` to update `CORE.Input.Touch` from your snapshot, normalizes the active touch points and states into `GESTURES.input`, and calls `UpdateGestures()`, so your code uses raylib's standard `GetGestureDetected()` / `IsGestureDetected()` API directly. See [Touch Input](touch-input.md#architecture-and-per-frame-lifecycle) for the exact per-frame order.
 
 ## Enabling and handling gestures
 
@@ -58,7 +58,7 @@ while (!WindowShouldClose()) {
 
 | Gesture constant | Trigger | Companion query API |
 | --- | --- | --- |
-| `GESTURE_TAP` | Finger down. raylib reports this on contact, then promotes it to HOLD | `GetTouchPosition(0)` |
+| `GESTURE_TAP` | Brief touch and release without dragging | `GetTouchPosition(0)` |
 | `GESTURE_DOUBLETAP` | Two quick taps in the same area | `GetTouchPosition(0)` |
 | `GESTURE_HOLD` | Finger held stationary past hold threshold | `GetGestureHoldDuration()` |
 | `GESTURE_DRAG` | Single finger dragged across screen | `GetGestureDragVector()`, `GetGestureDragAngle()` |
@@ -67,7 +67,7 @@ while (!WindowShouldClose()) {
 
 Because touch state is sampled as one snapshot per frame, a brief tap whose press and release both fall inside a single frame interval is not seen unless the application latches that press until the next [poll_cb](api.md#typedef-esp_raylib_touch_input_poll_cb_t) sample (so raylib observes one pressed frame followed by release). See [Where the points come from](touch-input.md#where-the-points-come-from).
 
-Lifting one finger of a pinch ends that gesture and continues as a one-finger HOLD/DRAG gesture on the finger that remains (it is not reported as a new TAP). `GESTURE_PINCH_IN` / `GESTURE_PINCH_OUT` stay set until the fingers lift, including while they are still, so a zoom or scale should follow `GetGesturePinchVector()` rather than stepping for every frame the flag is up.
+`GESTURE_PINCH_IN`, `GESTURE_PINCH_OUT`, and `GESTURE_DRAG` stay set until all fingers lift, including while they are still (or if one finger of a pinch lifts early), so a zoom or scale should follow `GetGesturePinchVector()` rather than stepping for every frame the flag is up.
 
 raylib's gesture engine only models one- and two-finger gestures, so only the first two active touch points participate; fingers beyond that are ignored for gesture detection until one of the first two lifts. `GetTouchPointCount()` / `GetTouchPosition()` still expose all points.
 

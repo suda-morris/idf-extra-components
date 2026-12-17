@@ -17,7 +17,7 @@
  * rewrite every later call site in rcore.c. See CMakeLists.txt.
  *
  * The runtime call flow (registration, InitWindow/CloseWindow lifecycle,
- * frame hand-off, and per-frame touch input/gesture synthesis) is documented
+ * frame hand-off, and per-frame touch input polling) is documented
  * once in the programming guide:
  *   docs/src/display.md      display lifecycle and DMA hand-off
  *   docs/src/touch-input.md  PollInputEvents and input flow
@@ -75,8 +75,8 @@ typedef struct {
     uint16_t band_rows;
     uint8_t band_cur;
 
-    /* Previous frame's touch ids and the active primary finger, used for
-     * jitter-free mouse bridging and gesture edge synthesis. */
+    /* Previous frame's touch ids (used to keep multi-touch slots stable) and
+     * the active primary finger for jitter-free mouse bridging. */
     int prev_point_count;
     int prev_point_id[MAX_TOUCH_POINTS];
     int primary_touch_id;
@@ -464,6 +464,11 @@ const char *GetClipboardText(void)
 {
     return "";
 }
+bool SetClipboardImage(Image image)
+{
+    (void)image;
+    return false;
+}
 Image GetClipboardImage(void)
 {
     Image img = { 0 };
@@ -501,12 +506,8 @@ const char *GetKeyName(int key)
 }
 
 #if SUPPORT_GESTURES_SYSTEM
-/* raylib's gesture engine handles one- and two-finger gestures only; extra
- * points are ignored for gesture synthesis. */
-#define GESTURE_POINT_LIMIT 2
-
 /* rgestures exposes neither a reset nor a getter for enabledFlags. Keep
- * direct GESTURES access in these two helpers so a layout change in the
+ * direct GESTURES access in this helper so a layout change in the
  * upstream header is easy to find. */
 static void gesture_reset(void)
 {
@@ -514,120 +515,6 @@ static void gesture_reset(void)
     memset(&GESTURES, 0, sizeof(GESTURES));
     GESTURES.Touch.firstId = -1;
     GESTURES.enabledFlags = flags;
-}
-
-/* A synthetic one-finger DOWN after a multi-touch release is not a tap.
- * UpdateGestures() promotes that TAP/DOUBLETAP to HOLD with a fresh hold
- * timestamp; tapCounter has to be cleared separately because rgestures has
- * no public reset for it. */
-static void gesture_force_hold(void)
-{
-    UpdateGestures();
-    GESTURES.Touch.tapCounter = 0;
-}
-
-/* raylib's gesture engine is event-driven: ProcessGestureEvent() consumes
- * DOWN/UP/MOVE edges with coordinates normalized to [0,1], while the port is
- * a per-frame state snapshot. Diff previous/current by track id to synthesize
- * those edges. */
-static void fill_gesture_event(GestureEvent *ev, bool use_current, int width, int height)
-{
-    ev->pointCount = 0;
-    const int total = use_current ? CORE.Input.Touch.pointCount : platform.prev_point_count;
-    const int n = (total < GESTURE_POINT_LIMIT) ? total : GESTURE_POINT_LIMIT;
-    for (int i = 0; i < n; i++) {
-        const Vector2 pos = use_current ? CORE.Input.Touch.position[i]
-                            : CORE.Input.Touch.previousPosition[i];
-        const int id = use_current ? CORE.Input.Touch.pointId[i]
-                       : platform.prev_point_id[i];
-        const int slot = ev->pointCount++;
-        ev->pointId[slot] = id;
-        ev->position[slot] = (Vector2) {
-            (width > 0) ? (pos.x / (float)width) : 0.0f,
-            (height > 0) ? (pos.y / (float)height) : 0.0f,
-        };
-    }
-}
-
-static void emit_gesture(bool use_current, int action, int width, int height)
-{
-    GestureEvent ev;
-    memset(&ev, 0, sizeof(ev));
-    fill_gesture_event(&ev, use_current, width, height);
-    ev.touchAction = action;
-    ProcessGestureEvent(ev);
-}
-
-static void synthesize_gestures(int width, int height)
-{
-    const int prev_total = platform.prev_point_count;
-    const int curr_total = CORE.Input.Touch.pointCount;
-    const int prev_n = (prev_total < GESTURE_POINT_LIMIT) ? prev_total : GESTURE_POINT_LIMIT;
-    const int curr_n = (curr_total < GESTURE_POINT_LIMIT) ? curr_total : GESTURE_POINT_LIMIT;
-    bool prev_matched[GESTURE_POINT_LIMIT] = { 0 };
-    bool curr_matched[GESTURE_POINT_LIMIT] = { 0 };
-    int prev_slot[GESTURE_POINT_LIMIT];
-    for (int i = 0; i < GESTURE_POINT_LIMIT; i++) {
-        prev_slot[i] = -1;
-    }
-
-    /* ProcessGestureEvent() ignores pointId and keys off position[0]/[1],
-     * so callers must keep a finger in the same slot (see
-     * stabilize_point_order()). Active track ids are unique, so matching a
-     * finger across frames is unambiguous. */
-    for (int i = 0; i < curr_n; i++) {
-        for (int j = 0; j < prev_n; j++) {
-            if (!prev_matched[j] && (platform.prev_point_id[j] == CORE.Input.Touch.pointId[i])) {
-                prev_matched[j] = true;
-                curr_matched[i] = true;
-                prev_slot[i] = j;
-                break;
-            }
-        }
-    }
-
-    bool removed = false;
-    bool added = false;
-    bool moved = false;
-    for (int j = 0; j < prev_n; j++) {
-        if (!prev_matched[j]) {
-            removed = true;
-        }
-    }
-    for (int i = 0; i < curr_n; i++) {
-        if (!curr_matched[i]) {
-            added = true;
-            continue;
-        }
-        const Vector2 p = CORE.Input.Touch.position[i];
-        const Vector2 q = CORE.Input.Touch.previousPosition[prev_slot[i]];
-        if ((p.x != q.x) || (p.y != q.y)) {
-            moved = true;
-        }
-    }
-
-    if (removed) {
-        /* UP carries the previous set, so a 2-finger release takes the pinch
-         * path (pointCount == 2) instead of a one-finger swipe. */
-        emit_gesture(false, TOUCH_ACTION_UP, width, height);
-    }
-    if ((curr_n > 0) && (added || removed)) {
-        emit_gesture(true, TOUCH_ACTION_DOWN, width, height);
-        if (removed && !added && (prev_n >= 2) && (curr_n == 1)) {
-            /* Dropping from multi-touch back to one remaining finger is not
-             * a new tap: anchor the remaining finger as HOLD instead. */
-            gesture_force_hold();
-        }
-        return;
-    }
-    /* A stationary one-finger MOVE would promote HOLD to DRAG after
-     * DRAG_TIMEOUT even though the finger did not move. Two-finger pinch
-     * state latches until UP; consumers should follow GetGesturePinchVector()
-     * rather than expecting PINCH to clear while the fingers rest. */
-    if ((curr_n == 0) || !moved) {
-        return;
-    }
-    emit_gesture(true, TOUCH_ACTION_MOVE, width, height);
 }
 #endif /* SUPPORT_GESTURES_SYSTEM */
 
@@ -690,16 +577,11 @@ void PollInputEvents(void)
 
     memcpy(CORE.Input.Touch.previousTouchState, CORE.Input.Touch.currentTouchState,
            sizeof(CORE.Input.Touch.previousTouchState));
-    memcpy(CORE.Input.Touch.previousPosition, CORE.Input.Touch.position,
+    memcpy(CORE.Input.Touch.previousPosition, CORE.Input.Touch.currentPosition,
            sizeof(CORE.Input.Touch.previousPosition));
 
     memcpy(CORE.Input.Gamepad.previousButtonState, CORE.Input.Gamepad.currentButtonState,
            sizeof(CORE.Input.Gamepad.previousButtonState));
-
-#if SUPPORT_GESTURES_SYSTEM
-    /* Per-frame gesture update: advances HOLD timing and resets one-shots. */
-    UpdateGestures();
-#endif
 
     esp_raylib_touch_frame_t frame = { 0 };
     if (esp_raylib_touch_input_present()) {
@@ -709,28 +591,32 @@ void PollInputEvents(void)
 
     CORE.Input.Touch.pointCount = frame.count;
     for (int i = 0; i < MAX_TOUCH_POINTS; i++) {
-        /* IsMouseButton*(button) indexes this array by mouse button.
-         * Only slot 0 (left) means "a finger is down". Slot 1 would
-         * otherwise be reported as MOUSE_BUTTON_RIGHT for a second finger,
-         * and IsMouseButtonUp() would be true at the same time because the
-         * real mouse button is up. Extra fingers stay on the touch API. */
-        CORE.Input.Touch.currentTouchState[i] = 0;
         if (i < frame.count) {
-            CORE.Input.Touch.position[i] = (Vector2) {
+            CORE.Input.Touch.currentPosition[i] = (Vector2) {
                 (float)frame.points[i].x, (float)frame.points[i].y
             };
             CORE.Input.Touch.pointId[i] = frame.points[i].id;
+            if (CORE.Input.Touch.currentTouchState[i] == 0) {
+                CORE.Input.Touch.currentTouchState[i] = 1; /* ACTION: DOWN */
+            } else if (Vector2Distance(CORE.Input.Touch.currentPosition[i],
+                                       CORE.Input.Touch.previousPosition[i]) > 3.0f) {
+                CORE.Input.Touch.currentTouchState[i] = 2; /* ACTION: MOVE */
+            } else {
+                CORE.Input.Touch.currentTouchState[i] = 1; /* ACTION: DOWN */
+            }
         } else {
+            /* Keep the final position on the release frame so UpdateGestures()
+             * computes swipe/tap distance from the release point; clear it on
+             * the following idle frame. */
+            if (CORE.Input.Touch.currentTouchState[i] == 0) {
+                CORE.Input.Touch.currentPosition[i] = (Vector2) {
+                    -1.0f, -1.0f
+                };
+            }
+            CORE.Input.Touch.currentTouchState[i] = 0; /* ACTION: UP */
             CORE.Input.Touch.pointId[i] = -1;
         }
     }
-    if (frame.count > 0) {
-        CORE.Input.Touch.currentTouchState[MOUSE_BUTTON_LEFT] = 1;
-    }
-
-#if SUPPORT_GESTURES_SYSTEM
-    synthesize_gestures(CORE.Window.screen.width, CORE.Window.screen.height);
-#endif
 
     platform.prev_point_count = frame.count;
     for (int i = 0; i < MAX_TOUCH_POINTS; i++) {
@@ -746,7 +632,7 @@ void PollInputEvents(void)
     } else if (!platform.primary_touch_active) {
         platform.primary_touch_active = true;
         platform.primary_touch_id = frame.points[0].id;
-        CORE.Input.Mouse.currentPosition = CORE.Input.Touch.position[0];
+        CORE.Input.Mouse.currentPosition = CORE.Input.Touch.currentPosition[0];
         CORE.Input.Mouse.previousPosition = CORE.Input.Mouse.currentPosition;
     } else {
         int primary_idx = -1;
@@ -757,12 +643,12 @@ void PollInputEvents(void)
             }
         }
         if (primary_idx >= 0) {
-            CORE.Input.Mouse.currentPosition = CORE.Input.Touch.position[primary_idx];
+            CORE.Input.Mouse.currentPosition = CORE.Input.Touch.currentPosition[primary_idx];
         } else {
             /* Primary finger lifted while another remains: adopt point 0 and
              * re-anchor previousPosition to avoid a phantom jump. */
             platform.primary_touch_id = frame.points[0].id;
-            CORE.Input.Mouse.currentPosition = CORE.Input.Touch.position[0];
+            CORE.Input.Mouse.currentPosition = CORE.Input.Touch.currentPosition[0];
             CORE.Input.Mouse.previousPosition = CORE.Input.Mouse.currentPosition;
         }
     }
@@ -818,6 +704,10 @@ int InitPlatform(void)
     platform.primary_touch_active = false;
     for (int i = 0; i < MAX_TOUCH_POINTS; i++) {
         platform.prev_point_id[i] = -1;
+        CORE.Input.Touch.pointId[i] = -1;
+        CORE.Input.Touch.currentPosition[i] = (Vector2) {
+            -1.0f, -1.0f
+        };
     }
 #if SUPPORT_GESTURES_SYSTEM
     gesture_reset();

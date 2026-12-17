@@ -263,7 +263,7 @@ typedef struct {
  *    the points, keeping active fingers in slot order and passing their ids
  *    through;
  *  - the primary active point also drives GetMousePosition() and
- *    MOUSE_BUTTON_LEFT (no other mouse button is asserted).
+ *    MOUSE_BUTTON_LEFT.
  *
  * @param config Touch input configuration (poll_cb is required)
  * @return An opaque input handle, or NULL on a bad config or when a touch input has already been added.
