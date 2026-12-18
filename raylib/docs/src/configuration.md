@@ -8,7 +8,7 @@ Run `idf.py menuconfig` and open **Component config → Raylib**.
 | --- | --- | --- |
 | `CONFIG_RAYLIB_FRAMEBUFFER_FORMAT` | `RGB565` | Pixel format of the framebuffer and of the pixels your callback receives. 16 bpp is what panels take natively; RGBA8888 is raylib's own format and needs no conversion. |
 | `CONFIG_RAYLIB_USE_PSRAM` | on when PSRAM is available | Place large buffers (framebuffer, textures) in PSRAM instead of internal RAM; smaller ones stay internal. |
-| `CONFIG_RAYLIB_ENABLE_DEPTH_BUFFER` | off | Allocate an 8-bit (`D8`) default depth buffer for 3D drawing (`BeginMode3D()`). Off (`NONE`) by default to save `W × H` bytes of RAM in 2D scenes. |
+| `CONFIG_RAYLIB_FRAMEBUFFER_DEPTH_FORMAT` | `None` | Default framebuffer depth buffer (`None`, `D8`, `D16`, `D32`) for 3D drawing (`BeginMode3D()`). Keep `None` in 2D scenes to save RAM. |
 
 ### Pixel formats
 
@@ -20,6 +20,17 @@ Run `idf.py menuconfig` and open **Component config → Raylib**.
 | `RGB332` | 1 | R in bits 7:5, G in 4:2, B in 1:0 |
 
 The pixel format must agree with what your panel expects. If colors look striped or shifted, check this option and the [swap_bytes](api.md#struct-esp_raylib_display_config_t) flag first.
+
+### Depth buffer formats
+
+Only 3D drawing via `BeginMode3D()` uses the default depth buffer; pure 2D scenes never enable depth testing (`rlDisableDepthTest()`).
+
+| Format | Bytes per pixel | Notes |
+| --- | --- | --- |
+| `None` | 0 | No default depth buffer allocated (`NONE`); recommended for 2D scenes |
+| `D8` | 1 | 8-bit unsigned depth (256 levels); lowest RAM for simple 3D, prone to z-fighting over large depth ranges |
+| `D16` | 2 | 16-bit unsigned depth (65,536 levels); balanced precision and RAM for 3D |
+| `D32` | 4 | 32-bit float depth; highest precision, highest RAM (`4 × W × H` bytes) |
 
 ## Renderer acceleration
 

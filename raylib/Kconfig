@@ -46,14 +46,48 @@ menu "Raylib"
         default "R8G8B8A8" if RAYLIB_FRAMEBUFFER_FORMAT_RGBA8888
         default "R3G3B2" if RAYLIB_FRAMEBUFFER_FORMAT_RGB332
 
-    config RAYLIB_ENABLE_DEPTH_BUFFER
-        bool "Enable 8-bit depth buffer (for 3D drawing)"
-        default n
+    choice RAYLIB_FRAMEBUFFER_DEPTH_FORMAT
+        prompt "Framebuffer depth buffer"
+        default RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_NONE
         help
-            Allocate an 8-bit (D8) depth buffer on the default framebuffer for
-            3D drawing (BeginMode3D() / rlgl depth testing). Disable for 2D-only
-            scenes to pass RLSW_FRAMEBUFFER_DEPTH_TYPE=NONE and save W x H bytes
-            of RAM (for example 75 KiB at 320x240).
+            Default framebuffer depth buffer format for 3D drawing
+            (BeginMode3D() / rlgl depth testing).
+
+            2D-only scenes do not use depth testing and should keep this set
+            to None to skip allocating the default depth buffer and save RAM.
+
+        config RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_NONE
+            bool "None (2D only, no depth buffer)"
+            help
+                Do not allocate a default depth buffer (0 bytes/pixel).
+                Recommended for 2D scenes.
+
+        config RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_D8
+            bool "8-bit unsigned depth (D8)"
+            help
+                One byte per pixel (256 depth levels). Lowest RAM overhead
+                (W x H bytes, e.g. 75 KiB at 320x240) for simple 3D scenes;
+                may show z-fighting over large depth ranges.
+
+        config RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_D16
+            bool "16-bit unsigned depth (D16)"
+            help
+                Two bytes per pixel (65,536 depth levels). Balanced precision
+                and RAM (2 x W x H bytes) for 3D scenes.
+
+        config RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_D32
+            bool "32-bit float depth (D32)"
+            help
+                Four bytes per pixel (32-bit IEEE float). Highest depth
+                precision, at 4 x W x H bytes of RAM.
+    endchoice
+
+    config RAYLIB_FRAMEBUFFER_DEPTH_TYPE
+        string
+        default "NONE" if RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_NONE
+        default "D8" if RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_D8
+        default "D16" if RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_D16
+        default "D32" if RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_D32
 
     config RAYLIB_USE_ESP_DSP
         bool "Accelerate matrix math with esp-dsp"

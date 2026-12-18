@@ -98,15 +98,11 @@ set(_raylib_defs
     # batch is never compiled in or allocated.
 
     RLSW_FRAMEBUFFER_COLOR_TYPE=${CONFIG_RAYLIB_FRAMEBUFFER_COLOR_TYPE}
-)
 
-# Only 3D drawing through BeginMode3D()/rlgl touches the default depth buffer;
-# skip allocating it in 2D-only builds to save W x H bytes of RAM.
-if(CONFIG_RAYLIB_ENABLE_DEPTH_BUFFER)
-    list(APPEND _raylib_defs RLSW_FRAMEBUFFER_DEPTH_TYPE=D8)
-else()
-    list(APPEND _raylib_defs RLSW_FRAMEBUFFER_DEPTH_TYPE=NONE)
-endif()
+    # Only 3D drawing through BeginMode3D()/rlgl touches the default depth buffer;
+    # defaults to NONE in 2D-only builds to skip allocating it.
+    RLSW_FRAMEBUFFER_DEPTH_TYPE=${CONFIG_RAYLIB_FRAMEBUFFER_DEPTH_TYPE}
+)
 
 if(CONFIG_RAYLIB_USE_ESP_DSP)
     list(APPEND _raylib_defs SW_USE_ESP_DSP=1)

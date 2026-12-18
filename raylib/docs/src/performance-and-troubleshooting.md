@@ -4,10 +4,10 @@ This page helps you plan RAM budgets, squeeze smooth 60 FPS out of the software 
 
 ## RAM budget at a glance
 
-In default `RGB565` mode (`CONFIG_RAYLIB_ENABLE_DEPTH_BUFFER=n`), raylib allocates:
+In default `RGB565` mode (`CONFIG_RAYLIB_FRAMEBUFFER_DEPTH_FORMAT_NONE=y`), raylib allocates:
 
 - **2 × Color buffers** (front + back): `2 × W × H × 2` bytes
-- **1 × Depth buffer (`D8`, optional)**: `W × H` bytes only when `CONFIG_RAYLIB_ENABLE_DEPTH_BUFFER` is enabled for 3D
+- **1 × Depth buffer (optional)**: `0` bytes when `NONE` (2D); `W × H` (`D8`), `2 × W × H` (`D16`), or `4 × W × H` (`D32`) bytes when enabled via `CONFIG_RAYLIB_FRAMEBUFFER_DEPTH_FORMAT` for 3D
 - **2 × Internal DMA staging bands** (when `chunk_rows > 0`): `2 × W × chunk_rows × 2` bytes (always internal DMA RAM)
 
 | Resolution | 2× RGB565 FB (`+ D8 Depth`) | Example Staging (`chunk_rows = 40`) | PSRAM recommended? |
@@ -17,6 +17,9 @@ In default `RGB565` mode (`CONFIG_RAYLIB_ENABLE_DEPTH_BUFFER=n`), raylib allocat
 | **320 × 240** | 300 KiB (`+ 75 KiB`) | 50 KiB | Yes (or internal SRAM on ESP32-P4) |
 | **480 × 320** | 600 KiB (`+ 150 KiB`) | 75 KiB | Yes |
 | **800 × 480** | 1,500 KiB (`+ 375 KiB`) | 0 KiB (RGB/MIPI-DSI, `chunk_rows = 0`) | Yes (Octal / Hex PSRAM) |
+
+> [!NOTE]
+> Selecting `D16` or `D32` in `CONFIG_RAYLIB_FRAMEBUFFER_DEPTH_FORMAT` multiplies the `D8` depth figure above by 2× or 4× respectively.
 
 ## 60 FPS tuning checklist
 

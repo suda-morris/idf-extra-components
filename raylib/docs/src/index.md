@@ -8,7 +8,7 @@ Your scene draws into an in-memory framebuffer using standard upstream raylib ca
 
 - **What works:** Upstream raylib's 2D drawing API (`rlsw` software renderer), multi-touch + mouse bridging, optional touch gestures (tap, double-tap, hold, drag, swipe, pinch), `esp-dsp` acceleration, and `menuconfig`-selectable asset decoders (QOI, PNG, BMP, TGA, JPG, GIF, TTF, BMFont).
 - **Not adapted yet:** Audio (`raudio`) and 3D model loading (`rmodels`) are disabled.
-- **Hardware & RAM:** Runs on any ESP chip with any `esp_lcd` panel (SPI, I80, RGB, MIPI-DSI) and optional `esp_lcd_touch` controller. Plan for two color framebuffers (`2 × W × H × bpp` — 300 KiB at 320×240 RGB565, plus `W × H` = 75 KiB if `CONFIG_RAYLIB_ENABLE_DEPTH_BUFFER` is enabled for 3D; PSRAM is recommended for 320×240 and up, see [Performance & Troubleshooting](performance-and-troubleshooting.md)).
+- **Hardware & RAM:** Runs on any ESP chip with any `esp_lcd` panel (SPI, I80, RGB, MIPI-DSI) and optional `esp_lcd_touch` controller. Plan for two color framebuffers (`2 × W × H × bpp` — 300 KiB at 320×240 RGB565, plus `W × H × depth_bpp` if a depth buffer is enabled via `CONFIG_RAYLIB_FRAMEBUFFER_DEPTH_FORMAT` for 3D, e.g. 75 KiB for `D8` or 150 KiB for `D16`; PSRAM is recommended for 320×240 and up, see [Performance & Troubleshooting](performance-and-troubleshooting.md)).
 - **Task model:** Call all raylib functions (`InitWindow()` through `CloseWindow()`) from **one** FreeRTOS task with at least **16 KiB** of stack (not `app_main`).
 
 ## How a frame reaches the screen
