@@ -4,19 +4,19 @@ This page helps you plan RAM budgets, squeeze smooth 60 FPS out of the software 
 
 ## RAM budget at a glance
 
-In default `RGB565` mode, raylib allocates:
+In default `RGB565` mode (`CONFIG_RAYLIB_ENABLE_DEPTH_BUFFER=n`), raylib allocates:
 
 - **2 × Color buffers** (front + back): `2 × W × H × 2` bytes
-- **1 × Depth buffer (`D8`)**: `W × H` bytes
+- **1 × Depth buffer (`D8`, optional)**: `W × H` bytes only when `CONFIG_RAYLIB_ENABLE_DEPTH_BUFFER` is enabled for 3D
 - **2 × Internal DMA staging bands** (when `chunk_rows > 0`): `2 × W × chunk_rows × 2` bytes (always internal DMA RAM)
 
-| Resolution | 2× RGB565 FB + D8 Depth | Example Staging (`chunk_rows = 40`) | PSRAM recommended? |
+| Resolution | 2× RGB565 FB (`+ D8 Depth`) | Example Staging (`chunk_rows = 40`) | PSRAM recommended? |
 | --- | --- | --- | --- |
-| **128 × 160** | 100 KiB | 20 KiB | No — fits comfortably in internal SRAM |
-| **240 × 240** | 281 KiB | 37.5 KiB | Optional (recommended if Wi-Fi/BLE enabled) |
-| **320 × 240** | 375 KiB | 50 KiB | Yes (or internal SRAM on ESP32-P4) |
-| **480 × 320** | 750 KiB | 75 KiB | Yes |
-| **800 × 480** | 1,875 KiB | 0 KiB (RGB/MIPI-DSI, `chunk_rows = 0`) | Yes (Octal / Hex PSRAM) |
+| **128 × 160** | 80 KiB (`+ 20 KiB`) | 20 KiB | No — fits comfortably in internal SRAM |
+| **240 × 240** | 225 KiB (`+ 56 KiB`) | 37.5 KiB | Optional (recommended if Wi-Fi/BLE enabled) |
+| **320 × 240** | 300 KiB (`+ 75 KiB`) | 50 KiB | Yes (or internal SRAM on ESP32-P4) |
+| **480 × 320** | 600 KiB (`+ 150 KiB`) | 75 KiB | Yes |
+| **800 × 480** | 1,500 KiB (`+ 375 KiB`) | 0 KiB (RGB/MIPI-DSI, `chunk_rows = 0`) | Yes (Octal / Hex PSRAM) |
 
 ## 60 FPS tuning checklist
 

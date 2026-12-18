@@ -46,6 +46,15 @@ menu "Raylib"
         default "R8G8B8A8" if RAYLIB_FRAMEBUFFER_FORMAT_RGBA8888
         default "R3G3B2" if RAYLIB_FRAMEBUFFER_FORMAT_RGB332
 
+    config RAYLIB_ENABLE_DEPTH_BUFFER
+        bool "Enable 8-bit depth buffer (for 3D drawing)"
+        default n
+        help
+            Allocate an 8-bit (D8) depth buffer on the default framebuffer for
+            3D drawing (BeginMode3D() / rlgl depth testing). Disable for 2D-only
+            scenes to pass RLSW_FRAMEBUFFER_DEPTH_TYPE=NONE and save W x H bytes
+            of RAM (for example 75 KiB at 320x240).
+
     config RAYLIB_USE_ESP_DSP
         bool "Accelerate matrix math with esp-dsp"
         default y

@@ -21,7 +21,7 @@ sequenceDiagram
     RT->>R: InitWindow(w, h, title)
     R->>R: InitPlatform(): check display and swap config,<br/>reset touch and gesture history
     R->>P: present_start(): create queues, semaphores and bands,<br/>seed one flush credit, spawn present task
-    R->>R: rlglInit(): swInit() allocates color buffers + depth
+    R->>R: rlglInit(): swInit() allocates color buffers (+ depth if enabled)
     loop Every frame
         RT->>RT: BeginDrawing() ... draw into back buffer
         RT->>R: EndDrawing() → SwapScreenBuffer()

@@ -8,6 +8,7 @@ Run `idf.py menuconfig` and open **Component config → Raylib**.
 | --- | --- | --- |
 | `CONFIG_RAYLIB_FRAMEBUFFER_FORMAT` | `RGB565` | Pixel format of the framebuffer and of the pixels your callback receives. 16 bpp is what panels take natively; RGBA8888 is raylib's own format and needs no conversion. |
 | `CONFIG_RAYLIB_USE_PSRAM` | on when PSRAM is available | Place large buffers (framebuffer, textures) in PSRAM instead of internal RAM; smaller ones stay internal. |
+| `CONFIG_RAYLIB_ENABLE_DEPTH_BUFFER` | off | Allocate an 8-bit (`D8`) default depth buffer for 3D drawing (`BeginMode3D()`). Off (`NONE`) by default to save `W × H` bytes of RAM in 2D scenes. |
 
 ### Pixel formats
 
