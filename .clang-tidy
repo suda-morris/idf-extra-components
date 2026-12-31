@@ -1,0 +1,95 @@
+---
+# Authoritative check list: CI passes it via -config-file (no -checks); clangd discovers it automatically.
+# Disabled checks are noisy or conflict with ESP-IDF conventions:
+#   DeprecatedOrUnsafeBufferHandling: newlib lacks C11 Annex K *_s functions.
+#   optin.performance.Padding: struct layout is often deliberate (ABI/hardware).
+#   assignment-in-if-condition: `if ((err = foo()) != ESP_OK)` idiom.
+#   branch-clone: identical branches often intentional in HAL/port code.
+#   easily-swappable-parameters: flags every (ptr, len, len) signature.
+#   macro-parentheses: false positives with IDF macros.
+#   reserved-identifier: ESP-IDF uses leading _ internally; its aliases
+#     cert-dcl37-c / cert-dcl51-cpp (and cert-*) would re-enable it.
+#   include-cleaner: IWYU churn, high false-positive rate.
+#   no-recursion: recursion is acceptable here.
+#   non-private-member-variables-in-classes: C++ style, not applicable.
+#   unused-parameters: callbacks routinely have unused parameters.
+#   avoid-const-params-in-decls: const in declarations is harmless.
+#   function-cognitive-complexity: re-enable with a tuned Threshold when refactoring.
+#   identifier-length: flags idiomatic short names (i, it, js).
+#   implicit-bool-conversion: C boolean expressions are int-typed; the fix adds
+#     redundant != 0 / != NULL casts that hurt readability.
+#   magic-numbers: register maps and protocol constants are everywhere.
+# portability-* is not enabled: avoid-pragma-once conflicts with ESP-IDF #pragma once.
+Checks: >-
+  -*,
+  clang-analyzer-*,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -clang-analyzer-optin.performance.Padding,
+  bugprone-*,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-branch-clone,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-macro-parentheses,
+  -bugprone-reserved-identifier,
+  cert-err33-c,
+  cert-flp30-c,
+  cert-str34-c,
+  misc-*,
+  -misc-include-cleaner,
+  -misc-no-recursion,
+  -misc-non-private-member-variables-in-classes,
+  -misc-unused-parameters,
+  performance-*,
+  readability-*,
+  -readability-implicit-bool-conversion,
+  -readability-avoid-const-params-in-decls,
+  -readability-function-cognitive-complexity,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  concurrency-*
+
+# Single source of truth for file-level exclusions (.github, third-party,
+# generated code, submodules). clang-tidy uses it for headers;
+# generate_clang_check_args.py derives -source-filter from it (skipping excluded
+# translation units) and verifies every .gitmodules path is covered.
+# YAML double-quoted scalar with backslash continuations: a trailing space after
+# any backslash breaks the regex. Keep one entry per line.
+ExcludeHeaderFilterRegex: "\
+(^|/)(\
+\\.github/|\
+esp_sysview/src/SEGGER/|\
+esp_sysview/src/Sample/|\
+iqmath/|\
+dhara/dhara/|\
+network_provisioning/proto-c/|\
+jsmn/include/|\
+qrcode/qrcodegen\\.c$|\
+libsodium/libsodium/|\
+cbor/tinycbor/|\
+nghttp/nghttp2/|\
+expat/expat/|\
+coap/libcoap/|\
+eigen/eigen/|\
+fmt/fmt/|\
+esp_delta_ota/detools/|\
+quirc/quirc/|\
+zlib/zlib/|\
+libpng/libpng/|\
+coremark/coremark/|\
+freetype/freetype/|\
+catch2/Catch2/|\
+supertinycron/supertinycron/|\
+thorvg/thorvg/|\
+libjpeg-turbo/libjpeg-turbo/|\
+argtable3/argtable3/|\
+cjson/cJSON/|\
+lua/lua/|\
+qoi/qoi/|\
+brotli/brotli/|\
+lz4/lz4/|\
+raylib/raylib/|\
+soem/soem/|\
+yogalayout/yoga/|\
+esp_lcd_sim/SDL/\
+)"
+...
