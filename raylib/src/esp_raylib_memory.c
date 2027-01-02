@@ -44,6 +44,10 @@ void *esp_raylib_calloc(size_t count, size_t size)
     if ((count != 0) && (size > (SIZE_MAX / count))) {
         return NULL;
     }
+    if (count == 0 || size == 0) {
+        count = 1; /* calloc(0) is implementation-defined; allocate a minimal zeroed block */
+        size = 1;
+    }
 #if CONFIG_RAYLIB_USE_PSRAM
     if (count * size >= RAYLIB_PSRAM_THRESHOLD) {
         return heap_caps_calloc_prefer(count, size, 2,

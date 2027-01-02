@@ -75,11 +75,11 @@ static esp_err_t led_strip_rmt_set_pixel(led_strip_t *strip, uint32_t index, uin
 
     for (uint8_t i = 0; i < format.bytes_per_color; i++) {
         uint8_t color_shift = 8 * (format.bytes_per_color - 1 - i);
-        pixel_buf[start + format.r_pos * pos_bytes + i] = (red >> color_shift) & 0xFF;
-        pixel_buf[start + format.g_pos * pos_bytes + i] = (green >> color_shift) & 0xFF;
-        pixel_buf[start + format.b_pos * pos_bytes + i] = (blue >> color_shift) & 0xFF;
+        pixel_buf[start + (format.r_pos * pos_bytes) + i] = (red >> color_shift) & 0xFF;
+        pixel_buf[start + (format.g_pos * pos_bytes) + i] = (green >> color_shift) & 0xFF;
+        pixel_buf[start + (format.b_pos * pos_bytes) + i] = (blue >> color_shift) & 0xFF;
         if (format.num_components > 3) {
-            pixel_buf[start + format.w_pos * pos_bytes + i] = 0;
+            pixel_buf[start + (format.w_pos * pos_bytes) + i] = 0;
         }
     }
     atomic_store(&rmt_strip->trans_state, LED_STRIP_TRANS_IDLE);
@@ -101,10 +101,10 @@ static esp_err_t led_strip_rmt_set_pixel_rgbw(led_strip_t *strip, uint32_t index
 
     for (uint8_t i = 0; i < format.bytes_per_color; i++) {
         uint8_t color_shift = 8 * (format.bytes_per_color - 1 - i);
-        pixel_buf[start + format.r_pos * pos_bytes + i] = (red >> color_shift) & 0xFF;
-        pixel_buf[start + format.g_pos * pos_bytes + i] = (green >> color_shift) & 0xFF;
-        pixel_buf[start + format.b_pos * pos_bytes + i] = (blue >> color_shift) & 0xFF;
-        pixel_buf[start + format.w_pos * pos_bytes + i] = (white >> color_shift) & 0xFF;
+        pixel_buf[start + (format.r_pos * pos_bytes) + i] = (red >> color_shift) & 0xFF;
+        pixel_buf[start + (format.g_pos * pos_bytes) + i] = (green >> color_shift) & 0xFF;
+        pixel_buf[start + (format.b_pos * pos_bytes) + i] = (blue >> color_shift) & 0xFF;
+        pixel_buf[start + (format.w_pos * pos_bytes) + i] = (white >> color_shift) & 0xFF;
     }
     atomic_store(&rmt_strip->trans_state, LED_STRIP_TRANS_IDLE);
     return ESP_OK;
@@ -285,7 +285,7 @@ esp_err_t led_strip_new_rmt_device(const led_strip_config_t *led_config, const l
     if (component_fmt.format.bytes_per_color > 1) {
         bytes_per_pixel *= component_fmt.format.bytes_per_color;
     }
-    rmt_strip = calloc(1, sizeof(led_strip_rmt_obj) + led_config->max_leds * bytes_per_pixel);
+    rmt_strip = calloc(1, sizeof(led_strip_rmt_obj) + (led_config->max_leds * bytes_per_pixel));
     ESP_GOTO_ON_FALSE(rmt_strip, ESP_ERR_NO_MEM, err, TAG, "no mem for rmt strip");
     atomic_init(&rmt_strip->trans_state, LED_STRIP_TRANS_IDLE);
     uint32_t resolution = rmt_config->resolution_hz ? rmt_config->resolution_hz : LED_STRIP_RMT_DEFAULT_RESOLUTION;

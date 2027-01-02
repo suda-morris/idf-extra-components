@@ -441,7 +441,7 @@ static void network_prov_write_info_json(json_gen_str_t *jstr)
     json_gen_obj_set_string(jstr, "ver", prov_ctx->mgr_info.version);
 
     /* Security field */
-    json_gen_obj_set_int(jstr, "sec_ver", (int)prov_ctx->security);
+    json_gen_obj_set_int(jstr, "sec_ver", prov_ctx->security);
 #ifdef CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_PATCH_VERSION
     int sec_ver = 0;
     uint8_t sec_patch_ver = 0;
@@ -1503,7 +1503,7 @@ static void debug_print_wifi_credentials(wifi_sta_config_t sta, const char *pret
 
     if (passlen) {
         /* Mask password partially if longer than 3, else mask it completely */
-        memset(sta.password + (passlen > 3), '*', passlen - 2 * (passlen > 3));
+        memset(sta.password + (passlen > 3), '*', passlen - (2 * (passlen > 3)));
         ESP_LOGD(TAG, "%s Wi-Fi Password : %.*s", pretext, (int) passlen, (const char *) sta.password);
     }
 }
@@ -2455,7 +2455,8 @@ esp_err_t network_prov_mgr_start_provisioning(network_prov_security_t security, 
     prov_ctx->prov_state = NETWORK_PROV_STATE_STARTING;
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
     uint8_t restore_wifi_flag = 0;
-    wifi_config_t wifi_cfg_empty = {0}, wifi_cfg_old = {0};
+    wifi_config_t wifi_cfg_empty = {0};
+    wifi_config_t wifi_cfg_old = {0};
     if (prov_ctx->prov_endpoints_enabled) {
         /* Start Wi-Fi in Station Mode.
          * This is necessary for scanning to work */

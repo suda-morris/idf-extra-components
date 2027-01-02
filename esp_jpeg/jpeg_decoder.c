@@ -15,7 +15,7 @@
 
 #if CONFIG_JD_USE_ROM
 /* When supported in ROM, use ROM functions */
-#if defined(ESP_ROM_HAS_JPEG_DECODE)
+#ifdef ESP_ROM_HAS_JPEG_DECODE
 #include "rom/tjpgd.h"
 #else
 #error Using JPEG decoder from ROM is not supported for selected target. Please select external code in menuconfig.
@@ -205,7 +205,7 @@ static jpeg_decode_out_t jpeg_decode_out_cb(JDEC *dec, void *bitmap, JRECT *rect
     /* Copy decoded image data to output buffer */
     uint8_t *in = (uint8_t *)bitmap;
     uint32_t line = dec->width / scale_div;
-    uint8_t *dst = (uint8_t *)cfg->outbuf;
+    uint8_t *dst = cfg->outbuf;
     for (int y = rect->top; y <= rect->bottom; y++) {
         for (int x = rect->left; x <= rect->right; x++) {
             if ((JD_FORMAT == 0 && cfg->out_format == JPEG_IMAGE_FORMAT_RGB888) ||
@@ -213,9 +213,9 @@ static jpeg_decode_out_t jpeg_decode_out_cb(JDEC *dec, void *bitmap, JRECT *rect
                 /* Output image format is same as set in TJPGD */
                 for (int b = 0; b < ESP_JPEG_COLOR_BYTES; b++) {
                     if (cfg->flags.swap_color_bytes) {
-                        dst[(y * line * out_color_bytes) + x * out_color_bytes + b] = in[out_color_bytes - b - 1];
+                        dst[(y * line * out_color_bytes) + (x * out_color_bytes) + b] = in[out_color_bytes - b - 1];
                     } else {
-                        dst[(y * line * out_color_bytes) + x * out_color_bytes + b] = in[b];
+                        dst[(y * line * out_color_bytes) + (x * out_color_bytes) + b] = in[b];
                     }
                 }
             } else if (JD_FORMAT == 0 && cfg->out_format == JPEG_IMAGE_FORMAT_RGB565) {

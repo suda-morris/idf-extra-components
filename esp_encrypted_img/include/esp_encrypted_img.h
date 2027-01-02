@@ -52,7 +52,7 @@ extern "C" {
 
 #define MAGIC_SIZE          4
 #define ENC_GCM_KEY_SIZE    384
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES
 #define SERVER_ECC_KEY_LEN  64
 #define KDF_SALT_SIZE       32
 #define RESERVED_SIZE       (384 - (SERVER_ECC_KEY_LEN + KDF_SALT_SIZE))
@@ -67,8 +67,8 @@ extern "C" {
 typedef void *esp_decrypt_handle_t;
 
 typedef struct {
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_RSA)
-#if defined(CONFIG_PRE_ENCRYPTED_RSA_USE_DS)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_RSA
+#ifdef CONFIG_PRE_ENCRYPTED_RSA_USE_DS
     void *ds_data;                         /*!< Data context for DS */
 #else
     union {
@@ -84,7 +84,7 @@ typedef struct {
                                                              be removed in the next major release */
     };
 #endif /* CONFIG_PRE_ENCRYPTED_RSA_USE_DS */
-#elif defined(CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES)
+#elifdef CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES
     int hmac_key_id;                             /*!< HMAC key ID to be used for HMAC generation */
 #endif /* CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES */
 } esp_decrypt_cfg_t;

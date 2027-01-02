@@ -94,7 +94,7 @@ static esp_err_t purge_rx(const xymodem_transport_t *transport, uint32_t idle_ti
 {
     ESP_LOGD(tag, "Purging RX buffer");
     uint8_t dummy[32];
-    const int64_t deadline = esp_timer_get_time() + (int64_t)overall_timeout_ms * 1000;
+    const int64_t deadline = esp_timer_get_time() + ((int64_t)overall_timeout_ms * 1000);
     for (size_t recv_len = 1; recv_len > 0;) {
         ESP_RETURN_ON_FALSE(esp_timer_get_time() < deadline, ESP_ERR_TIMEOUT, tag, "Purge timeout");
         ESP_RETURN_ON_ERROR(transport->recv(transport->ctx, dummy, sizeof(dummy), &recv_len, idle_timeout_ms), tag, "Recv failed");
@@ -127,7 +127,7 @@ static esp_err_t send_packet(const xymodem_transport_t *transport, const xymodem
 {
     for (uint32_t attempt = 0; attempt <= config->max_retry_cnt; attempt++) {
         ESP_RETURN_ON_ERROR(transport->send(transport->ctx, data, len), TAG_TX, "Send failed");
-        const int64_t deadline = esp_timer_get_time() + (int64_t)config->response_timeout_ms * 1000;
+        const int64_t deadline = esp_timer_get_time() + ((int64_t)config->response_timeout_ms * 1000);
 
         while (true) {
             int64_t now = esp_timer_get_time();
@@ -152,7 +152,7 @@ static esp_err_t send_packet(const xymodem_transport_t *transport, const xymodem
                     // a single CAN is considered noise
                     ESP_LOGW(TAG_TX, "Spurious CAN");
                     continue;
-                } else if (response == CAN) {
+                } if (response == CAN) {
                     ESP_LOGD(TAG_TX, "Cancelled by peer");
                     return ESP_ERR_XYMODEM_CANCEL_BY_PEER;
                 }
@@ -162,7 +162,7 @@ static esp_err_t send_packet(const xymodem_transport_t *transport, const xymodem
 
             if (response == ACK) {
                 return ESP_OK;
-            } else if (response == NAK) {
+            } if (response == NAK) {
                 ESP_LOGD(TAG_TX, "NAK, retry %u", (unsigned)(attempt + 1));
                 break;
             }
@@ -195,7 +195,7 @@ esp_err_t xmodem_send(const xymodem_transport_t *transport, const xymodem_send_c
             check_type = XYMODEM_CHECK_SUM8;
             handshake_success = true;
             break;
-        } else if (response == CRC) {
+        } if (response == CRC) {
             check_type = XYMODEM_CHECK_CRC16;
             handshake_success = true;
             break;
@@ -221,7 +221,7 @@ esp_err_t xmodem_send(const xymodem_transport_t *transport, const xymodem_send_c
         if (data_len == 0) {
             // end of data, send EOT
             break;
-        } else if (data_len > 128 || config->block_size == XYMODEM_BLOCK_SIZE_1024) {
+        } if (data_len > 128 || config->block_size == XYMODEM_BLOCK_SIZE_1024) {
             // construct a 1024-byte packet
             memset(packet->data + data_len, SUB, 1024 - data_len);
             packet->soh_stx = STX;
@@ -443,22 +443,22 @@ esp_err_t xmodem_recv(const xymodem_transport_t *transport, const xymodem_recv_c
             uint8_t ack = ACK;
             ESP_GOTO_ON_ERROR(transport->send(transport->ctx, &ack, 1), cleanup, TAG_RX, "Send failed");
             break;
-        } else {  // SOH or STX
-            if (packet->blk == blk) {
-                ESP_GOTO_ON_ERROR(sink->write(sink->ctx, packet->data, xymodem_block_size(packet->soh_stx)), cleanup, TAG_RX, "Write failed");
-                last_blk = blk;
-                blk++;
-            } else if (packet->blk == last_blk) {
-                // outdated packet
-                ESP_LOGD(TAG_RX, "Outdated packet got=%u expect=%u", packet->blk, blk);
-            } else {
-                // The packet number is neither the expected one nor the previous one.
-                // The transfer is seriously out of sync and must be aborted according to the protocol specification.
-                ESP_GOTO_ON_ERROR(ESP_ERR_XYMODEM_OUT_OF_SYNC, cleanup, TAG_RX, "Out of sync");
-            }
-            ESP_LOGD(TAG_RX, "ACK");
-            ESP_GOTO_ON_ERROR(recv_packet(transport, config, packet, check_type, ACK, NAK), cleanup, TAG_RX, "Recv packet failed");
+        }  // SOH or STX
+        if (packet->blk == blk) {
+            ESP_GOTO_ON_ERROR(sink->write(sink->ctx, packet->data, xymodem_block_size(packet->soh_stx)), cleanup, TAG_RX, "Write failed");
+            last_blk = blk;
+            blk++;
+        } else if (packet->blk == last_blk) {
+            // outdated packet
+            ESP_LOGD(TAG_RX, "Outdated packet got=%u expect=%u", packet->blk, blk);
+        } else {
+            // The packet number is neither the expected one nor the previous one.
+            // The transfer is seriously out of sync and must be aborted according to the protocol specification.
+            ESP_GOTO_ON_ERROR(ESP_ERR_XYMODEM_OUT_OF_SYNC, cleanup, TAG_RX, "Out of sync");
         }
+        ESP_LOGD(TAG_RX, "ACK");
+        ESP_GOTO_ON_ERROR(recv_packet(transport, config, packet, check_type, ACK, NAK), cleanup, TAG_RX, "Recv packet failed");
+
     }
 
 cleanup:

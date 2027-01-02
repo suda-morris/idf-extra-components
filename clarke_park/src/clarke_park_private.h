@@ -16,8 +16,8 @@
 #define M_SQRT3 1.73205080756887719000
 #endif
 
-#define CLARKE_PARK_K1 (2.0f / 3.0f)    /*!< 2/3, the equal-amplitude (amplitude-invariant) coefficient */
-#define CLARKE_PARK_K3 (1.0f / M_SQRT3) /*!< 1/sqrt(3) */
+#define CLARKE_PARK_K1 (2.0F / 3.0F)    /*!< 2/3, the equal-amplitude (amplitude-invariant) coefficient */
+#define CLARKE_PARK_K3 (1.0F / M_SQRT3) /*!< 1/sqrt(3) */
 
 #if SOC_CORDIC_SUPPORTED
 #define CLARKE_PARK_WITH_CORDIC 1

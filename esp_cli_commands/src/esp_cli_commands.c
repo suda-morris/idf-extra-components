@@ -158,6 +158,9 @@ bool compare_command_name(void *ctx, esp_cli_command_t *cmd)
     find_cmd_ctx_t *cmd_ctx = (find_cmd_ctx_t *)ctx;
 
     /* called by go_through_commands, thus cmd cannot be NULL */
+    /* cmd walks the linker section [_esp_cli_commands_start, _esp_cli_commands_end);
+     * the analyzer models the extern symbol as a one-element array. */
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound)
     if (strcmp(cmd->name, cmd_ctx->name) == 0) {
         /* command found, store it in the ctx so esp_cli_commands_find_command
          * can process it. Notify go_through_commands to stop the walk by
@@ -240,7 +243,7 @@ esp_err_t esp_cli_commands_unregister_cmd(const char *cmd_name)
     esp_cli_command_t *cmd = esp_cli_commands_find_command((esp_cli_command_sets_t *)NULL, cmd_name);
     if (!cmd) {
         return ESP_ERR_NOT_FOUND;
-    } else if (command_is_static(cmd)) {
+    } if (command_is_static(cmd)) {
         return ESP_ERR_INVALID_ARG;
     } else {
         return esp_cli_dynamic_commands_remove(cmd);
@@ -380,11 +383,10 @@ esp_err_t update_cmd_set_with_temp_info(esp_cli_command_set_t *cmd_set, size_t c
         cmd_set->cmd_ptr_set = esp_cli_commands_malloc(alloc_cmd_ptrs_size);
         if (!cmd_set->cmd_ptr_set) {
             return ESP_ERR_NO_MEM;
-        } else {
-            /* copy the temp set of pointer in to the final destination */
-            memcpy(cmd_set->cmd_ptr_set, cmd_ptrs, alloc_cmd_ptrs_size);
-            cmd_set->cmd_set_size = cmd_count;
-        }
+        }             /* copy the temp set of pointer in to the final destination */
+        memcpy(cmd_set->cmd_ptr_set, cmd_ptrs, alloc_cmd_ptrs_size);
+        cmd_set->cmd_set_size = cmd_count;
+
     }
     return ESP_OK;
 }
@@ -443,7 +445,7 @@ esp_cli_command_set_handle_t esp_cli_commands_concat_cmd_set(esp_cli_command_set
 {
     if (!cmd_set_a && !cmd_set_b) {
         return NULL;
-    } else if (cmd_set_a && !cmd_set_b) {
+    } if (cmd_set_a && !cmd_set_b) {
         return cmd_set_a;
     } else if (!cmd_set_a && cmd_set_b) {
         return cmd_set_b;
@@ -680,6 +682,9 @@ bool call_command_funcs(void *caller_ctx, esp_cli_command_t *cmd)
         /* ctx->command_name is empty, print all commands */
         print_verbose_level_arr[ctx->verbose_level](ctx->cmd_args, cmd);
     } else if (ctx->command_name &&
+               /* cmd walks the linker section bounded by _esp_cli_commands_end;
+                * the analyzer models the extern symbol as a one-element array. */
+               // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound)
                (strcmp(ctx->command_name, cmd->name) == 0)) {
         /* we found the command name, print the help and return */
         print_verbose_level_arr[ctx->verbose_level](ctx->cmd_args, cmd);
@@ -719,7 +724,7 @@ static int help_command(void *context, esp_cli_commands_exec_arg_t *cmd_args, in
                     /* format error, return with error */
                     ESP_CLI_COMMANDS_FD_PRINT(cmd_args->out_fd, cmd_args->write_func, "help: arguments not provided in the right format\n");
                     return 1;
-                } else if (strcmp(argv[i + 1], "0") == 0) {
+                } if (strcmp(argv[i + 1], "0") == 0) {
                     verbose_level = 0;
                 } else if (strcmp(argv[i + 1], "1") == 0) {
                     verbose_level = 1;

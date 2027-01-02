@@ -113,7 +113,7 @@ bool esp_schedule_get_next_date_time(time_t now,
     localtime_r(&now, &current_tm);
     struct tm candidate_tm = current_tm;
 
-    uint32_t current_seconds_since_midnight = (uint32_t)(current_tm.tm_hour * 3600 + current_tm.tm_min * 60 + current_tm.tm_sec);
+    uint32_t current_seconds_since_midnight = (uint32_t)((current_tm.tm_hour * 3600) + (current_tm.tm_min * 60) + current_tm.tm_sec);
     uint32_t target_seconds_since_midnight = (uint32_t)minutes_since_midnight * 60U;
 
     bool need_next_occurrence = (current_seconds_since_midnight >= target_seconds_since_midnight);
@@ -127,7 +127,7 @@ bool esp_schedule_get_next_date_time(time_t now,
         if (current_tm.tm_year > target_year) {
             *next_time = 0;
             return false;
-        } else if (current_tm.tm_year < target_year) {
+        } if (current_tm.tm_year < target_year) {
             candidate_tm.tm_year = target_year;
             candidate_tm.tm_mon = 0;
             candidate_tm.tm_mday = 1;
@@ -298,7 +298,8 @@ time_t esp_schedule_calc_solar_time_for_time_utc(bool is_sunrise, time_t time_ut
 {
     struct tm time_tm;
     localtime_r(&time_utc, &time_tm);
-    time_t sunrise_utc, sunset_utc;
+    time_t sunrise_utc;
+    time_t sunset_utc;
     int year = time_tm.tm_year + 1900;
     int month = time_tm.tm_mon + 1;
     int day = time_tm.tm_mday;
@@ -592,7 +593,7 @@ static bool esp_schedule_set_next_scheduled_time_utc(const char *schedule_name, 
     /* Unified DATE and DAYS_OF_WEEK using date finder */
     time_t next_time = 0;
     bool ok = false;
-    uint16_t minutes_since_midnight = (uint16_t)(trigger->hours * 60 + trigger->minutes);
+    uint16_t minutes_since_midnight = (uint16_t)((trigger->hours * 60) + trigger->minutes);
     if (trigger->type == ESP_SCHEDULE_TYPE_DATE) {
         /* DATE has no day-of-week arm, so 0 is passed for it. The year constraint
          * comes from esp_schedule_date_arm_match_year(). */

@@ -338,9 +338,8 @@ static int json_gen_set_bool(json_gen_str_t *jstr, bool val)
     jstr->comma_req = true;
     if (val) {
         return json_gen_add_to_str(jstr, "true");
-    } else {
-        return json_gen_add_to_str(jstr, "false");
-    }
+    }         return json_gen_add_to_str(jstr, "false");
+
 }
 
 int json_gen_obj_set_bool(json_gen_str_t *jstr, const char *name, bool val)

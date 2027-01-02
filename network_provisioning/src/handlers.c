@@ -299,6 +299,8 @@ static esp_err_t wifi_scan_result(uint16_t result_index,
     memcpy(result->ssid, record->ssid, sizeof(record->ssid));
     memcpy(result->bssid, record->bssid, sizeof(record->bssid));
     result->channel = record->primary;
+    /* RSSI is a signed dBm value; sign-extension from int8_t to int is intended. */
+    // NOLINTNEXTLINE(bugprone-signed-char-misuse,cert-str34-c)
     result->rssi = record->rssi;
     result->auth = record->authmode;
     return ESP_OK;

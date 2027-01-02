@@ -87,11 +87,11 @@ static esp_err_t led_strip_spi_set_pixel(led_strip_t *strip, uint32_t index, uin
     uint8_t pos_bytes = format.bytes_per_color;
     for (uint8_t i = 0; i < format.bytes_per_color; i++) {
         uint8_t color_shift = 8 * (format.bytes_per_color - 1 - i);
-        __led_strip_spi_bit((red >> color_shift) & 0xFF, &pixel_buf[start + SPI_BYTES_PER_COLOR_BYTE * (format.r_pos * pos_bytes + i)]);
-        __led_strip_spi_bit((green >> color_shift) & 0xFF, &pixel_buf[start + SPI_BYTES_PER_COLOR_BYTE * (format.g_pos * pos_bytes + i)]);
-        __led_strip_spi_bit((blue >> color_shift) & 0xFF, &pixel_buf[start + SPI_BYTES_PER_COLOR_BYTE * (format.b_pos * pos_bytes + i)]);
+        __led_strip_spi_bit((red >> color_shift) & 0xFF, &pixel_buf[start + (SPI_BYTES_PER_COLOR_BYTE * ((format.r_pos * pos_bytes) + i))]);
+        __led_strip_spi_bit((green >> color_shift) & 0xFF, &pixel_buf[start + (SPI_BYTES_PER_COLOR_BYTE * ((format.g_pos * pos_bytes) + i))]);
+        __led_strip_spi_bit((blue >> color_shift) & 0xFF, &pixel_buf[start + (SPI_BYTES_PER_COLOR_BYTE * ((format.b_pos * pos_bytes) + i))]);
         if (format.num_components > 3) {
-            __led_strip_spi_bit(0, &pixel_buf[start + SPI_BYTES_PER_COLOR_BYTE * (format.w_pos * pos_bytes + i)]);
+            __led_strip_spi_bit(0, &pixel_buf[start + (SPI_BYTES_PER_COLOR_BYTE * ((format.w_pos * pos_bytes) + i))]);
         }
     }
     atomic_store(&spi_strip->trans_state, LED_STRIP_TRANS_IDLE);
@@ -115,10 +115,10 @@ static esp_err_t led_strip_spi_set_pixel_rgbw(led_strip_t *strip, uint32_t index
     uint8_t pos_bytes = format.bytes_per_color;
     for (uint8_t i = 0; i < format.bytes_per_color; i++) {
         uint8_t color_shift = 8 * (format.bytes_per_color - 1 - i);
-        __led_strip_spi_bit((red >> color_shift) & 0xFF, &pixel_buf[start + SPI_BYTES_PER_COLOR_BYTE * (format.r_pos * pos_bytes + i)]);
-        __led_strip_spi_bit((green >> color_shift) & 0xFF, &pixel_buf[start + SPI_BYTES_PER_COLOR_BYTE * (format.g_pos * pos_bytes + i)]);
-        __led_strip_spi_bit((blue >> color_shift) & 0xFF, &pixel_buf[start + SPI_BYTES_PER_COLOR_BYTE * (format.b_pos * pos_bytes + i)]);
-        __led_strip_spi_bit((white >> color_shift) & 0xFF, &pixel_buf[start + SPI_BYTES_PER_COLOR_BYTE * (format.w_pos * pos_bytes + i)]);
+        __led_strip_spi_bit((red >> color_shift) & 0xFF, &pixel_buf[start + (SPI_BYTES_PER_COLOR_BYTE * ((format.r_pos * pos_bytes) + i))]);
+        __led_strip_spi_bit((green >> color_shift) & 0xFF, &pixel_buf[start + (SPI_BYTES_PER_COLOR_BYTE * ((format.g_pos * pos_bytes) + i))]);
+        __led_strip_spi_bit((blue >> color_shift) & 0xFF, &pixel_buf[start + (SPI_BYTES_PER_COLOR_BYTE * ((format.b_pos * pos_bytes) + i))]);
+        __led_strip_spi_bit((white >> color_shift) & 0xFF, &pixel_buf[start + (SPI_BYTES_PER_COLOR_BYTE * ((format.w_pos * pos_bytes) + i))]);
     }
     atomic_store(&spi_strip->trans_state, LED_STRIP_TRANS_IDLE);
     return ESP_OK;
@@ -242,7 +242,7 @@ esp_err_t led_strip_new_spi_device(const led_strip_config_t *led_config, const l
         // DMA buffer must be placed in internal SRAM
         mem_caps |= MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA;
     }
-    spi_strip = heap_caps_calloc(1, sizeof(led_strip_spi_obj) + led_config->max_leds * bytes_per_pixel * SPI_BYTES_PER_COLOR_BYTE, mem_caps);
+    spi_strip = heap_caps_calloc(1, sizeof(led_strip_spi_obj) + (led_config->max_leds * bytes_per_pixel * SPI_BYTES_PER_COLOR_BYTE), mem_caps);
 
     ESP_GOTO_ON_FALSE(spi_strip, ESP_ERR_NO_MEM, err, TAG, "no mem for spi strip");
 

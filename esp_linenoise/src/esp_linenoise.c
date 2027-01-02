@@ -105,7 +105,8 @@ static void esp_linenoise_refresh_show_hints(append_buffer_t *ab, esp_linenoise_
 
     if (config.hints_cb && state.prompt_length + state.len < state.columns) {
 
-        int color = -1, bold = 0;
+        int color = -1;
+        int bold = 0;
         char *hint = config.hints_cb(state.buffer, &color, &bold);
         if (hint) {
             int hintlen = strlen(hint);
@@ -448,7 +449,8 @@ static int esp_linenoise_complete_line(esp_linenoise_instance_t *instance)
     esp_linenoise_state_t *state = &instance->state;
 
     esp_linenoise_completions_t lc = { 0, NULL };
-    int nread, nwritten;
+    int nread;
+    int nwritten;
     char c = 0;
     int in_fd = instance->config.in_fd;
 
@@ -456,7 +458,8 @@ static int esp_linenoise_complete_line(esp_linenoise_instance_t *instance)
     if (lc.len == 0) {
         esp_linenoise_make_beep_sound(instance);
     } else {
-        size_t stop = 0, i = 0;
+        size_t stop = 0;
+        size_t i = 0;
 
         while (!stop) {
             /* Show completion or original buffer */
@@ -629,7 +632,7 @@ static void esp_linenoise_edit_history_next(esp_linenoise_instance_t *instance, 
         if (state->history_index < 0) {
             state->history_index = 0;
             return;
-        } else if (state->history_index >= state->history_length) {
+        } if (state->history_index >= state->history_length) {
             state->history_index = state->history_length - 1;
             return;
         }
@@ -693,7 +696,7 @@ static uint32_t get_millis(void)
 {
     struct timeval tv = { 0 };
     gettimeofday(&tv, NULL);
-    return tv.tv_sec * 1000 + tv.tv_usec / 1000;
+    return (tv.tv_sec * 1000) + (tv.tv_usec / 1000);
 }
 
 static inline size_t esp_linenoise_prompt_len_ignore_escape_seq(const char *prompt)
@@ -1014,7 +1017,7 @@ static int esp_linenoise_dumb(esp_linenoise_instance_t *instance, char *buffer, 
         // a new line character to return, just like in esp_linenoise_edit()
         if (count >= buffer_length - 1) {
             continue;
-        } else if (c == BACKSPACE || c == CTRL_H) {
+        } if (c == BACKSPACE || c == CTRL_H) {
             if (count > 0) {
                 buffer[count - 1] = 0;
                 count--;
@@ -1301,7 +1304,8 @@ void esp_linenoise_add_completion(void *ctx, const char *str)
     esp_linenoise_completions_t *lc = (esp_linenoise_completions_t *)ctx;
 
     size_t len = strlen(str);
-    char *copy, **cvec;
+    char *copy;
+    char **cvec;
 
     copy = malloc(len + 1);
     if (copy == NULL) {

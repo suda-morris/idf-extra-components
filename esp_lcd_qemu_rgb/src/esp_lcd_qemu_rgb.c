@@ -49,6 +49,7 @@ esp_err_t esp_lcd_new_rgb_qemu(const esp_lcd_rgb_qemu_config_t *rgb_config, esp_
 
     /* Check if we are actually running on QEMU, read the special register allocated just before the
      * SYSCON date one. */
+    // NOLINTNEXTLINE(clang-analyzer-core.FixedAddressDereference)
     const uint32_t origin = REG_READ(SYSCON_DATE_REG - 4);
 
     /* In case we are running in QEMU, this register contains "QEMU" as a 32-bit value */

@@ -78,7 +78,7 @@ static void IRAM_ATTR update_ccount(void)
 
 static void inline update_overflow(int id, int *cnt)
 {
-    uint32_t pmstat = eri_read(ERI_PERFMON_PMSTAT0 + id * sizeof(int32_t));
+    uint32_t pmstat = eri_read(ERI_PERFMON_PMSTAT0 + (id * sizeof(int32_t)));
     if (pmstat & PMSTAT_OVFL) {
         *cnt += 1;
         // Clear overflow and PerfMonInt asserted bits. The only valid bits in PMSTAT is the ones we're trying to clear. So it should be
@@ -95,8 +95,8 @@ static void IRAM_ATTR perf_counter_overflow_handler(void *args)
 
 static void set_perfmon_interrupt(bool enable)
 {
-    uint32_t d_pmctrl = eri_read(ERI_PERFMON_PMCTRL0 + D_STALL_COUNTER_ID * sizeof(int32_t));
-    uint32_t i_pmctrl = eri_read(ERI_PERFMON_PMCTRL0 + I_STALL_COUNTER_ID * sizeof(int32_t));
+    uint32_t d_pmctrl = eri_read(ERI_PERFMON_PMCTRL0 + (D_STALL_COUNTER_ID * sizeof(int32_t)));
+    uint32_t i_pmctrl = eri_read(ERI_PERFMON_PMCTRL0 + (I_STALL_COUNTER_ID * sizeof(int32_t)));
 
     if (enable) {
         d_pmctrl |= PMCTRL_INTEN;
@@ -106,8 +106,8 @@ static void set_perfmon_interrupt(bool enable)
         i_pmctrl &= ~PMCTRL_INTEN;
     }
 
-    eri_write(ERI_PERFMON_PMCTRL0 + D_STALL_COUNTER_ID * sizeof(int32_t), d_pmctrl);
-    eri_write(ERI_PERFMON_PMCTRL0 + I_STALL_COUNTER_ID * sizeof(int32_t), i_pmctrl);
+    eri_write(ERI_PERFMON_PMCTRL0 + (D_STALL_COUNTER_ID * sizeof(int32_t)), d_pmctrl);
+    eri_write(ERI_PERFMON_PMCTRL0 + (I_STALL_COUNTER_ID * sizeof(int32_t)), i_pmctrl);
 }
 
 esp_err_t ccomp_timer_impl_init(void)
@@ -170,9 +170,9 @@ int64_t IRAM_ATTR ccomp_timer_impl_get_time(void)
 {
     update_ccount();
     int64_t d_stalls = xtensa_perfmon_value(D_STALL_COUNTER_ID) +
-                       s_status[xPortGetCoreID()].d_ovfl * (1 << sizeof(int32_t));
+                       (s_status[xPortGetCoreID()].d_ovfl * (1 << sizeof(int32_t)));
     int64_t i_stalls = xtensa_perfmon_value(I_STALL_COUNTER_ID) +
-                       s_status[xPortGetCoreID()].i_ovfl * (1 << sizeof(int32_t));
+                       (s_status[xPortGetCoreID()].i_ovfl * (1 << sizeof(int32_t)));
     int64_t stalls = d_stalls + i_stalls;
     int64_t cycles = s_status[xPortGetCoreID()].ccount;
     return ((cycles - stalls) * 1000000) / esp_clk_cpu_freq();

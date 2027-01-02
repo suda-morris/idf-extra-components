@@ -25,6 +25,9 @@ void *zcalloc(void *opaque, unsigned items, unsigned size)
         return NULL;
     }
     size_t bytes = (size_t)items * size;
+    if (bytes == 0) {
+        bytes = 1; /* malloc(0) is implementation-defined; zlib never requests 0 bytes */
+    }
 #if CONFIG_ZLIB_PREFER_PSRAM
     if (bytes >= ZLIB_PSRAM_THRESHOLD) {
         return heap_caps_malloc_prefer(bytes, 2,

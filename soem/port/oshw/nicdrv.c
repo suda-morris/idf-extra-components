@@ -372,8 +372,8 @@ static TickType_t ecx_remaining_ticks(osal_timert *timer)
 
     /* Calculate the remaining time in us. */
     osal_get_monotonic_time(&now);
-    rem_us = ((int64_t)timer->stop_time.tv_sec - (int64_t)now.tv_sec) * 1000000LL +
-             ((int64_t)timer->stop_time.tv_nsec - (int64_t)now.tv_nsec) / 1000LL;
+    rem_us = (((int64_t)timer->stop_time.tv_sec - (int64_t)now.tv_sec) * 1000000LL) +
+             (((int64_t)timer->stop_time.tv_nsec - (int64_t)now.tv_nsec) / 1000LL);
     if (rem_us <= 0) {
         return 0;
     }
@@ -381,7 +381,7 @@ static TickType_t ecx_remaining_ticks(osal_timert *timer)
     /* Convert the remaining microseconds directly to ticks, rounding up.
        Ensure at least one tick of blocking time to avoid a zero-timeout busy loop.
        The actual waiting precision is limited by the OS tick granularity. */
-    ticks = (TickType_t)(((uint64_t)rem_us * configTICK_RATE_HZ + 999999ULL) / 1000000ULL);
+    ticks = (TickType_t)((((uint64_t)rem_us * configTICK_RATE_HZ) + 999999ULL) / 1000000ULL);
     if (ticks == 0) {
         ticks = 1;
     }
@@ -428,7 +428,8 @@ int ecx_waitinframe(ecx_portt *port, uint8 idx, int timeout)
 int ecx_srconfirm(ecx_portt *port, uint8 idx, int timeout)
 {
     int wkc = EC_NOFRAME;
-    osal_timert timer1, timer2;
+    osal_timert timer1;
+    osal_timert timer2;
 
     osal_timer_start(&timer1, (uint32)timeout);
 

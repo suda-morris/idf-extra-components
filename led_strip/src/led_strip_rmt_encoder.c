@@ -19,7 +19,7 @@ static uint32_t led_strip_time_to_ticks(uint32_t time, uint32_t resolution_hz, u
 {
     // Round up to avoid shortening timings that have a datasheet minimum.
     uint64_t duration = (uint64_t)time * resolution_hz;
-    return (uint32_t)(duration / divisor + (duration % divisor != 0));
+    return (uint32_t)((duration / divisor) + (duration % divisor != 0));
 }
 
 static bool led_strip_rmt_duration_in_range(uint32_t ticks)

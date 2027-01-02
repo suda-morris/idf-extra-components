@@ -67,7 +67,7 @@ esp_err_t onewire_device_iter_get_next(onewire_device_iter_handle_t iter, onewir
 
     // AN187 numbers ROM bits 1..64 so LastDiscrepancy can be initialized to 0 as a sentinel
     uint16_t last_zero = 0;
-    for (uint16_t rom_bit_index = 0; rom_bit_index < sizeof(onewire_device_address_t) * 8; rom_bit_index ++) {
+    for (uint16_t rom_bit_index = 0; rom_bit_index < (uint16_t)(sizeof(onewire_device_address_t) * 8); rom_bit_index ++) {
         uint8_t rom_byte_index = rom_bit_index / 8;
         uint8_t rom_bit_mask = 1 << (rom_bit_index % 8); // calculate byte index and bit mask in advance for convenience
         const uint16_t id_bit_number = rom_bit_index + 1;

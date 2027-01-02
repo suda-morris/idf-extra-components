@@ -27,10 +27,10 @@ static int64_t days_from_civil(int y, unsigned m, unsigned d)
 {
     y -= m <= 2;
     const int era = (y >= 0 ? y : y - 399) / 400;
-    const unsigned yoe = (unsigned)(y - era * 400);                 // [0, 399]
-    const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1; // [0, 365]
-    const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + yoe / 400 + doy; // [0, 146096]
-    return era * 146097 + (int)doe - 719468; // days since 1970-01-01
+    const unsigned yoe = (unsigned)(y - (era * 400));                 // [0, 399]
+    const unsigned doy = (((153 * (m + (m > 2 ? -3 : 9))) + 2) / 5) + d - 1; // [0, 365]
+    const unsigned doe = (yoe * 365) + (yoe / 4) - (yoe / 100) + (yoe / 400) + doy; // [0, 146096]
+    return (era * 146097) + (int)doe - 719468; // days since 1970-01-01
 }
 
 /**
@@ -82,7 +82,7 @@ static double equation_of_time_min(double gamma)
     double c2 = cos(2 * gamma);
 
     // 229.18 * (0.000075 + 0.001868*cosγ - 0.032077*sinγ - 0.014615*cos2γ - 0.040849*sin2γ)
-    return 229.18 * (0.000075 + 0.001868 * c - 0.032077 * s - 0.014615 * c2 - 0.040849 * s2);
+    return 229.18 * (0.000075 + (0.001868 * c) - (0.032077 * s) - (0.014615 * c2) - (0.040849 * s2));
 }
 
 /**
@@ -100,8 +100,8 @@ static double solar_declination_rad(double gamma)
 
     // δ = 0.006918 - 0.399912 cosγ + 0.070257 sinγ - 0.006758 cos2γ
     //      + 0.000907 sin2γ - 0.002697 cos3γ + 0.00148 sin3γ
-    return 0.006918 - 0.399912 * c + 0.070257 * s - 0.006758 * c2
-           + 0.000907 * s2 - 0.002697 * c3 + 0.001480 * s3;
+    return 0.006918 - (0.399912 * c) + (0.070257 * s) - (0.006758 * c2)
+           + (0.000907 * s2) - (0.002697 * c3) + (0.001480 * s3);
 }
 
 bool esp_daylight_calc_sunrise_sunset_utc(int year, int month, int day,
@@ -120,7 +120,7 @@ bool esp_daylight_calc_sunrise_sunset_utc(int year, int month, int day,
 
     // 2) Hour angle at sunrise/sunset (rad)
     // cos(H0) = (cos(Z) - sin(phi) sin(dec)) / (cos(phi) cos(dec))
-    double cosH0 = (cos(Z) - sin(phi) * sin(decl)) / (cos(phi) * cos(decl));
+    double cosH0 = (cos(Z) - (sin(phi) * sin(decl))) / (cos(phi) * cos(decl));
 
     if (cosH0 < -1.0) {
         // Sun above horizon all day (midnight sun) -> no distinct sunrise/sunset
@@ -137,7 +137,7 @@ bool esp_daylight_calc_sunrise_sunset_utc(int year, int month, int day,
     // 3) Solar noon in UTC minutes
     // NOAA: SolarNoon_UTC (minutes) = 720 - 4*longitude - EoT
     // (longitude positive east, negative west)
-    double solar_noon_min_utc = 720.0 - 4.0 * longitude - EoT_min;
+    double solar_noon_min_utc = 720.0 - (4.0 * longitude) - EoT_min;
 
     // 4) Sunrise/Sunset UTC minutes
     // Daylength (minutes) = 8 * H0 (deg)   [since 1 deg hour angle = 4 minutes]
@@ -198,7 +198,11 @@ bool esp_daylight_get_sunrise_today(const esp_daylight_location_t *location, tim
 
     time_t now;
     time(&now);
-    struct tm *tm_info = gmtime(&now);
+    struct tm tm_buf;
+    struct tm *tm_info = gmtime_r(&now, &tm_buf);
+    if (!tm_info) {
+        return false;
+    }
 
     return esp_daylight_calc_sunrise_sunset_location(
                tm_info->tm_year + 1900,
@@ -218,7 +222,11 @@ bool esp_daylight_get_sunset_today(const esp_daylight_location_t *location, time
 
     time_t now;
     time(&now);
-    struct tm *tm_info = gmtime(&now);
+    struct tm tm_buf;
+    struct tm *tm_info = gmtime_r(&now, &tm_buf);
+    if (!tm_info) {
+        return false;
+    }
 
     return esp_daylight_calc_sunrise_sunset_location(
                tm_info->tm_year + 1900,

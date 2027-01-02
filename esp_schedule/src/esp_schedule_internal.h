@@ -53,9 +53,9 @@ bool esp_schedule_is_inited(void);
  * and the dead call - including its format string - is dropped by the
  * optimizer. Writing it as a real `if` rather than #if keeps -Wformat checking
  * alive for the levels that are compiled out. */
-#if defined(CONFIG_ESP_SCHEDULE_LOG_LEVEL)
+#ifdef CONFIG_ESP_SCHEDULE_LOG_LEVEL
 #define ESP_SCHEDULE_LOG_CEILING (CONFIG_ESP_SCHEDULE_LOG_LEVEL)
-#elif defined(CONFIG_LOG_MAXIMUM_LEVEL)
+#elifdef CONFIG_LOG_MAXIMUM_LEVEL
 /* esp_log_level_t counts NONE as 0 and ERROR as 1; ours starts at ERROR. */
 #define ESP_SCHEDULE_LOG_CEILING (CONFIG_LOG_MAXIMUM_LEVEL - 1)
 #else

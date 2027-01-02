@@ -656,7 +656,7 @@ static bool round_up_to(size_t *unit, size_t granularity)
     if (*unit > SIZE_MAX - granularity) {
         return false;
     }
-    *unit = (*unit / granularity + 1) * granularity;
+    *unit = ((*unit / granularity) + 1) * granularity;
     return true;
 }
 

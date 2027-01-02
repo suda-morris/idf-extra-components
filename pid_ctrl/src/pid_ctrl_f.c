@@ -40,9 +40,9 @@ static float pid_calc_positional_f(struct pid_ctrl_block_f_t *pid, float error)
     pid->integral_err += error;
     pid->integral_err = pid_clamp_f(pid->integral_err, pid->min_integral, pid->max_integral);
 
-    output = error * pid->kp +
-             (error - pid->previous_err1) * pid->kd +
-             pid->integral_err * pid->ki;
+    output = (error * pid->kp) +
+             ((error - pid->previous_err1) * pid->kd) +
+             (pid->integral_err * pid->ki);
     output = pid_clamp_f(output, pid->min_output, pid->max_output);
 
     pid->previous_err1 = error;
@@ -53,9 +53,9 @@ static float pid_calc_incremental_f(struct pid_ctrl_block_f_t *pid, float error)
 {
     float output;
 
-    output = (error - pid->previous_err1) * pid->kp +
-             (error - pid->previous_err1 - pid->previous_err1 + pid->previous_err2) * pid->kd +
-             error * pid->ki +
+    output = ((error - pid->previous_err1) * pid->kp) +
+             ((error - pid->previous_err1 - pid->previous_err1 + pid->previous_err2) * pid->kd) +
+             (error * pid->ki) +
              pid->last_output;
     output = pid_clamp_f(output, pid->min_output, pid->max_output);
 
@@ -134,9 +134,9 @@ esp_err_t pid_reset_ctrl_block_f(pid_ctrl_block_handle_f_t pid)
 
     ESP_RETURN_ON_FALSE(b, ESP_ERR_INVALID_ARG, TAG, "invalid argument");
 
-    b->integral_err = 0.0f;
-    b->previous_err1 = 0.0f;
-    b->previous_err2 = 0.0f;
-    b->last_output = 0.0f;
+    b->integral_err = 0.0F;
+    b->previous_err1 = 0.0F;
+    b->previous_err2 = 0.0F;
+    b->last_output = 0.0F;
     return ESP_OK;
 }

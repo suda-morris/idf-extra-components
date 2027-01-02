@@ -179,7 +179,7 @@ void linenoiseAllowEmpty(bool val)
     esp_linenoise_instance_t *instance = linenoise_get_static_instance();
     /* since we get the static instance, the input validation will always
      * yield a positive result, it is not necessary to check the return value */
-    (void)esp_linenoise_set_empty_line(instance, (bool)val);
+    (void)esp_linenoise_set_empty_line(instance, val);
 }
 
 void linenoiseSetWriteFunction(linenoiseWriteBytesFn write_fn)

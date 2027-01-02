@@ -20,4 +20,5 @@
 #define calloc LZ4_calloc
 #define free LZ4_free
 
+// NOLINTNEXTLINE(bugprone-suspicious-include)
 #include "lz4/lib/lz4file.c"

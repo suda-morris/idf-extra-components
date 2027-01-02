@@ -73,7 +73,7 @@ esp_err_t essl_send_packet(essl_handle_t handle, const void *start, size_t lengt
         err = handle->send_packet(handle->args, start, length, remain_wait_ms);
         if (err == ESP_OK) {
             break;
-        } else if (err != ESP_ERR_NOT_FOUND) {
+        } if (err != ESP_ERR_NOT_FOUND) {
             return err;
         } // else ESP_ERR_NOT_FOUND
         //the slave is not ready, retry

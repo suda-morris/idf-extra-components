@@ -122,7 +122,7 @@ esp_err_t esp_delta_ota_feed_patch(esp_delta_ota_handle_t handle, const uint8_t 
     }
     esp_delta_ota_ctx *ctx = (esp_delta_ota_ctx *)handle;
 
-    int err = detools_apply_patch_process(ctx->apply_patch, (const uint8_t *)buf, size);
+    int err = detools_apply_patch_process(ctx->apply_patch, buf, size);
     if (err != 0) {
         ESP_LOGE(TAG, "Error while applying patch: %s", detools_error_as_string(err));
         return ESP_FAIL;

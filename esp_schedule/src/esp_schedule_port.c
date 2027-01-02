@@ -135,7 +135,7 @@ void esp_schedule_log(esp_schedule_log_level_t level, const char *tag, const cha
      * va_start() two lines up, and clang 19 does not report it. The pairing is
      * unconditional and immediate, with only vsnprintf() - which consumes but
      * does not end the list - in between. */
-    // NOLINTNEXTLINE(clang-analyzer-valist.Uninitialized)
+    // NOLINTNEXTLINE(clang-analyzer-valist.Uninitialized,clang-analyzer-security.VAList)
     va_end(args);
 
     log(level, tag, message);

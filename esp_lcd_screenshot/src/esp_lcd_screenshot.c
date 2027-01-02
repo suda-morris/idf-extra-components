@@ -181,9 +181,9 @@ static esp_err_t screenshot_copy_bitmap(screenshot_panel_t *drv,
 
     if (clipped_x_start < clipped_x_end && clipped_y_start < clipped_y_end) {
         const uint8_t *src = (const uint8_t *)src_data
-                             + ((size_t)clipped_src_y_start * src_x_size + (size_t)clipped_src_x_start) * drv->bytes_per_pixel;
+                             + ((((size_t)clipped_src_y_start * src_x_size) + (size_t)clipped_src_x_start) * drv->bytes_per_pixel);
         uint8_t *dst = drv->framebuffer
-                       + ((size_t)clipped_y_start * drv->width + clipped_x_start) * drv->bytes_per_pixel;
+                       + ((((size_t)clipped_y_start * drv->width) + clipped_x_start) * drv->bytes_per_pixel);
         size_t copy_bytes = (size_t)(clipped_x_end - clipped_x_start) * drv->bytes_per_pixel;
         size_t src_stride = src_x_size * drv->bytes_per_pixel;
         size_t dst_stride = (size_t)drv->width * drv->bytes_per_pixel;
@@ -371,7 +371,7 @@ static bool screenshot_bgra_alpha_all_zero(const screenshot_panel_t *drv)
     const uint8_t *src = drv->framebuffer;
     size_t pixel_count = (size_t)drv->width * drv->height;
     for (size_t i = 0; i < pixel_count; i++) {
-        if (src[i * 4 + 3] != 0) {
+        if (src[(i * 4) + 3] != 0) {
             return false;
         }
     }
@@ -389,37 +389,37 @@ static void screenshot_fill_png_row(const screenshot_panel_t *drv, int y,
     case ESP_COLOR_FOURCC_RGB16:
     case ESP_COLOR_FOURCC_RGB16_BE: {
         bool big_endian = (drv->color_format == ESP_COLOR_FOURCC_RGB16_BE);
-        const uint8_t *src = fb + (size_t)y * width * 2;
+        const uint8_t *src = fb + ((size_t)y * width * 2);
         for (int x = 0; x < width; x++) {
             uint16_t c = big_endian
-                         ? ((uint16_t)src[x * 2] << 8) | src[x * 2 + 1]
-                         : src[x * 2] | ((uint16_t)src[x * 2 + 1] << 8);
-            row[x * 3 + 0] = rgb565_to_rgb888_r(c);
-            row[x * 3 + 1] = rgb565_to_rgb888_g(c);
-            row[x * 3 + 2] = rgb565_to_rgb888_b(c);
+                         ? ((uint16_t)src[x * 2] << 8) | src[(x * 2) + 1]
+                         : src[x * 2] | ((uint16_t)src[(x * 2) + 1] << 8);
+            row[(x * 3) + 0] = rgb565_to_rgb888_r(c);
+            row[(x * 3) + 1] = rgb565_to_rgb888_g(c);
+            row[(x * 3) + 2] = rgb565_to_rgb888_b(c);
         }
         break;
     }
     case ESP_COLOR_FOURCC_RGB24:
-        memcpy(row, fb + (size_t)y * width * 3, (size_t)width * 3);
+        memcpy(row, fb + ((size_t)y * width * 3), (size_t)width * 3);
         break;
     case ESP_COLOR_FOURCC_BGR24: {
-        const uint8_t *src = fb + (size_t)y * width * 3;
+        const uint8_t *src = fb + ((size_t)y * width * 3);
         for (int x = 0; x < width; x++) {
-            row[x * 3 + 0] = src[x * 3 + 2];
-            row[x * 3 + 1] = src[x * 3 + 1];
-            row[x * 3 + 2] = src[x * 3 + 0];
+            row[(x * 3) + 0] = src[(x * 3) + 2];
+            row[(x * 3) + 1] = src[(x * 3) + 1];
+            row[(x * 3) + 2] = src[(x * 3) + 0];
         }
         break;
     }
     case ESP_COLOR_FOURCC_BGRA32: {
-        const uint8_t *src = fb + (size_t)y * width * 4;
+        const uint8_t *src = fb + ((size_t)y * width * 4);
         for (int x = 0; x < width; x++) {
-            row[x * channels + 0] = src[x * 4 + 2];
-            row[x * channels + 1] = src[x * 4 + 1];
-            row[x * channels + 2] = src[x * 4 + 0];
+            row[(x * channels) + 0] = src[(x * 4) + 2];
+            row[(x * channels) + 1] = src[(x * 4) + 1];
+            row[(x * channels) + 2] = src[(x * 4) + 0];
             if (channels == 4) {
-                row[x * 4 + 3] = src[x * 4 + 3];
+                row[(x * 4) + 3] = src[(x * 4) + 3];
             }
         }
         break;

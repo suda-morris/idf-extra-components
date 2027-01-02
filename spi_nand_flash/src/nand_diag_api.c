@@ -42,7 +42,9 @@ esp_err_t nand_get_bad_block_stats(spi_nand_flash_device_t *flash, uint32_t *bad
 esp_err_t nand_get_ecc_stats(spi_nand_flash_device_t *flash)
 {
     esp_err_t ret = ESP_OK;
-    uint32_t page_size, block_size, num_blocks;
+    uint32_t page_size;
+    uint32_t block_size;
+    uint32_t num_blocks;
     uint32_t ecc_err_total_count = 0;
     uint32_t ecc_err_exceeding_threshold_count = 0;
     uint32_t ecc_err_not_corrected_count = 0;

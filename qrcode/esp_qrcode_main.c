@@ -63,7 +63,8 @@ void esp_qrcode_print_console(esp_qrcode_handle_t qrcode)
 esp_err_t esp_qrcode_generate(esp_qrcode_config_t *cfg, const char *text)
 {
     enum qrcodegen_Ecc ecc_lvl;
-    uint8_t *qrcode, *tempbuf;
+    uint8_t *qrcode;
+    uint8_t *tempbuf;
     esp_err_t err = ESP_FAIL;
 
     qrcode = calloc(1, qrcodegen_BUFFER_LEN_FOR_VERSION(cfg->max_qrcode_version));

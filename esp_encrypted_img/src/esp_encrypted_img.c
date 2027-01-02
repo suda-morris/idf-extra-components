@@ -17,12 +17,12 @@
 #include "mbedtls/pk.h"
 #include "sdkconfig.h"
 
-#if !defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
+#ifndef CONFIG_MBEDTLS_VER_4_X_SUPPORT
 #include "mbedtls/entropy.h"
 #include "mbedtls/ctr_drbg.h"
 #endif
 
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES
 #if !defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
 #include "mbedtls/ecp.h"
 #include "mbedtls/ecdh.h"
@@ -38,7 +38,7 @@
 #endif /* SOC_HMAC_SUPPORTED */
 #endif /* CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES */
 
-#if defined(CONFIG_PRE_ENCRYPTED_RSA_USE_DS)
+#ifdef CONFIG_PRE_ENCRYPTED_RSA_USE_DS
 #if defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
 #if __has_include("psa_crypto_driver_esp_rsa_ds.h")
 #include "psa_crypto_driver_esp_rsa_ds.h"
@@ -61,7 +61,7 @@ static const char *TAG = "esp_encrypted_img";
  */
 static esp_err_t gcm_init_and_set_key(esp_encrypted_img_t *handle, const unsigned char *key, size_t key_bits)
 {
-#if defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
+#ifdef CONFIG_MBEDTLS_VER_4_X_SUPPORT
     psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
     psa_status_t status;
 
@@ -99,7 +99,7 @@ static esp_err_t gcm_init_and_set_key(esp_encrypted_img_t *handle, const unsigne
 
 static esp_err_t gcm_start(esp_encrypted_img_t *handle, const unsigned char *iv, size_t iv_len)
 {
-#if defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
+#ifdef CONFIG_MBEDTLS_VER_4_X_SUPPORT
     psa_status_t status = psa_aead_set_nonce(&handle->psa_aead_op, iv, iv_len);
     if (status != PSA_SUCCESS) {
         ESP_LOGE(TAG, "psa_aead_set_nonce failed: %d", (int)status);
@@ -127,7 +127,7 @@ static esp_err_t gcm_start(esp_encrypted_img_t *handle, const unsigned char *iv,
 static esp_err_t gcm_update(esp_encrypted_img_t *handle, const unsigned char *input, size_t input_len,
                             unsigned char *output, size_t output_size, size_t *output_len)
 {
-#if defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
+#ifdef CONFIG_MBEDTLS_VER_4_X_SUPPORT
     psa_status_t status = psa_aead_update(&handle->psa_aead_op, input, input_len,
                                           output, output_size, output_len);
     if (status != PSA_SUCCESS) {
@@ -158,7 +158,7 @@ static esp_err_t gcm_update(esp_encrypted_img_t *handle, const unsigned char *in
 
 static esp_err_t gcm_finish_and_verify(esp_encrypted_img_t *handle, const unsigned char *tag, size_t tag_len)
 {
-#if defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
+#ifdef CONFIG_MBEDTLS_VER_4_X_SUPPORT
     size_t output_len = 0;
     psa_status_t status = psa_aead_verify(&handle->psa_aead_op, NULL, 0, &output_len, tag, tag_len);
     if (status != PSA_SUCCESS) {
@@ -193,7 +193,7 @@ static esp_err_t gcm_finish_and_verify(esp_encrypted_img_t *handle, const unsign
 
 static void gcm_cleanup(esp_encrypted_img_t *handle)
 {
-#if defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
+#ifdef CONFIG_MBEDTLS_VER_4_X_SUPPORT
     if (handle->psa_initialized) {
         psa_aead_abort(&handle->psa_aead_op);
         psa_destroy_key(handle->psa_gcm_key_id);
@@ -204,10 +204,10 @@ static void gcm_cleanup(esp_encrypted_img_t *handle)
 #endif
 }
 
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_RSA)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_RSA
 #define RSA_MPI_ASN1_HEADER_SIZE 11
 
-#if defined(CONFIG_PRE_ENCRYPTED_RSA_USE_DS)
+#ifdef CONFIG_PRE_ENCRYPTED_RSA_USE_DS
 #if !defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
 int esp_encrypted_random(void *ctx, unsigned char *buf, size_t len)
 {
@@ -299,7 +299,7 @@ static int decipher_gcm_key(const char *enc_gcm, esp_encrypted_img_t *handle)
     int ret = 1;
     size_t olen = 0;
 
-#if defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
+#ifdef CONFIG_MBEDTLS_VER_4_X_SUPPORT
     psa_key_id_t rsa_key_id = PSA_KEY_ID_NULL;
     psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
     psa_status_t status;
@@ -470,7 +470,7 @@ static esp_err_t esp_encrypted_img_export_rsa_pub_key(const char *rsa_pem, size_
     mbedtls_pk_context pk;
     mbedtls_pk_init(&pk);
 
-#if defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
+#ifdef CONFIG_MBEDTLS_VER_4_X_SUPPORT
     /* For mbedtls 4.x, use PSA-based key parsing */
     ret = mbedtls_pk_parse_key(&pk, (const unsigned char *)rsa_pem, rsa_len, NULL, 0);
     if (ret != 0) {
@@ -657,7 +657,7 @@ exit:
 #endif /* CONFIG_PRE_ENCRYPTED_RSA_USE_DS */
 #endif /* CONFIG_PRE_ENCRYPTED_OTA_USE_RSA */
 
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES
 
 static uint8_t pbkdf2_salt[32] = {
     0x0e, 0x21, 0x60, 0x64, 0x2d, 0xae, 0x76, 0xd3, 0x34, 0x48, 0xe4, 0x3d, 0x77, 0x20, 0x12, 0x3d,
@@ -1234,8 +1234,8 @@ esp_err_t esp_encrypted_img_export_public_key(esp_decrypt_handle_t ctx, uint8_t 
 
     esp_encrypted_img_t *handle = (esp_encrypted_img_t *)ctx;
 
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_RSA)
-#if !defined(CONFIG_PRE_ENCRYPTED_RSA_USE_DS)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_RSA
+#ifndef CONFIG_PRE_ENCRYPTED_RSA_USE_DS
     // In case of RSA, we return the public key corresponding to the private key
     // passed with esp_encrypted_img_decrypt_start()
     return esp_encrypted_img_export_rsa_pub_key(handle->rsa_pem, handle->rsa_len, pub_key, pub_key_len);
@@ -1247,7 +1247,7 @@ esp_err_t esp_encrypted_img_export_public_key(esp_decrypt_handle_t ctx, uint8_t 
     ESP_LOGE(TAG, "Public key export is not supported for RSA with DS");
     return ESP_ERR_NOT_SUPPORTED;
 #endif /* CONFIG_PRE_ENCRYPTED_RSA_USE_DS */
-#elif defined(CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES)
+#elifdef CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES
     // In case of ECIES, we return the public key corresponding to the private key
     // derived from the HMAC key ID passed with esp_encrypted_img_decrypt_start()
     return esp_encrypted_img_export_ecies_pub_key(handle->hmac_key, pub_key, pub_key_len);
@@ -1272,8 +1272,8 @@ esp_decrypt_handle_t esp_encrypted_img_decrypt_start(const esp_decrypt_cfg_t *cf
         goto failure;
     }
 
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_RSA)
-#if defined(CONFIG_PRE_ENCRYPTED_RSA_USE_DS)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_RSA
+#ifdef CONFIG_PRE_ENCRYPTED_RSA_USE_DS
     if (cfg->ds_data == NULL) {
         ESP_LOGE(TAG, "esp_encrypted_img_decrypt_start : Invalid argument");
         goto failure;
@@ -1304,7 +1304,7 @@ esp_decrypt_handle_t esp_encrypted_img_decrypt_start(const esp_decrypt_cfg_t *cf
 #endif /* CONFIG_PRE_ENCRYPTED_RSA_USE_DS */
 #endif /* CONFIG_PRE_ENCRYPTED_OTA_USE_RSA */
 
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES
     if (cfg->hmac_key_id < 0 || cfg->hmac_key_id >= HMAC_KEY_MAX) {
         ESP_LOGE(TAG, "esp_encrypted_img_decrypt_start : Invalid argument");
         goto failure;
@@ -1324,7 +1324,7 @@ esp_decrypt_handle_t esp_encrypted_img_decrypt_start(const esp_decrypt_cfg_t *cf
         goto failure;
     }
 
-#if defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
+#ifdef CONFIG_MBEDTLS_VER_4_X_SUPPORT
     psa_status_t status = psa_crypto_init();
     if (status != PSA_SUCCESS) {
         ESP_LOGE(TAG, "psa_crypto_init failed: %d", (int)status);
@@ -1362,8 +1362,8 @@ static esp_err_t process_bin(esp_encrypted_img_t *handle, pre_enc_decrypt_arg_t 
     if (handle->binary_file_read != handle->binary_file_len) {
         size_t copy_len = 0;
 
-        if ((handle->cache_buf_len + (data_len - curr_index)) - (handle->cache_buf_len + (data_len - curr_index)) % CACHE_BUF_SIZE > 0) {
-            data_out_size = (handle->cache_buf_len + (data_len - curr_index)) - (handle->cache_buf_len + (data_len - curr_index)) % CACHE_BUF_SIZE;
+        if ((handle->cache_buf_len + (data_len - curr_index)) - ((handle->cache_buf_len + (data_len - curr_index)) % CACHE_BUF_SIZE) > 0) {
+            data_out_size = (handle->cache_buf_len + (data_len - curr_index)) - ((handle->cache_buf_len + (data_len - curr_index)) % CACHE_BUF_SIZE);
             void *grown = realloc(args->data_out, data_out_size);
             if (!grown) {
                 return ESP_ERR_NO_MEM;
@@ -1387,7 +1387,7 @@ static esp_err_t process_bin(esp_encrypted_img_t *handle, pre_enc_decrypt_arg_t 
         handle->cache_buf_len = (data_len - curr_index - copy_len) % CACHE_BUF_SIZE;
         if (handle->cache_buf_len != 0) {
             data_len -= handle->cache_buf_len;
-            memcpy(handle->cache_buf, args->data_in + (data_len), handle->cache_buf_len);
+            memcpy(handle->cache_buf, args->data_in + data_len, handle->cache_buf_len);
         }
 
         if (data_len - copy_len - curr_index > 0) {
@@ -1467,12 +1467,12 @@ static esp_err_t process_gcm_key(esp_encrypted_img_t *handle, const char *data_i
         ESP_LOGE(TAG, "GCM key size is less than expected");
         return ESP_FAIL;
     }
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_RSA)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_RSA
     if (decipher_gcm_key(data_in, handle) != 0) {
         ESP_LOGE(TAG, "Unable to decipher GCM key");
         return ESP_FAIL;
     }
-#elif defined(CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES)
+#elifdef CONFIG_PRE_ENCRYPTED_OTA_USE_ECIES
     if (derive_gcm_key(data_in, handle) != ESP_OK) {
         ESP_LOGE(TAG, "Failed to derive GCM key");
         return ESP_FAIL;
@@ -1661,8 +1661,8 @@ esp_err_t esp_encrypted_img_decrypt_end(esp_decrypt_handle_t ctx)
 exit:
     gcm_cleanup(handle);
     free(handle->cache_buf);
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_RSA)
-#if defined(CONFIG_PRE_ENCRYPTED_RSA_USE_DS)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_RSA
+#ifdef CONFIG_PRE_ENCRYPTED_RSA_USE_DS
 #if !defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
     esp_ds_deinit_data_ctx();
 #endif /* CONFIG_MBEDTLS_VER_4_X_SUPPORT */
@@ -1690,8 +1690,8 @@ esp_err_t esp_encrypted_img_decrypt_abort(esp_decrypt_handle_t ctx)
     }
     gcm_cleanup(handle);
     free(handle->cache_buf);
-#if defined(CONFIG_PRE_ENCRYPTED_OTA_USE_RSA)
-#if defined(CONFIG_PRE_ENCRYPTED_RSA_USE_DS)
+#ifdef CONFIG_PRE_ENCRYPTED_OTA_USE_RSA
+#ifdef CONFIG_PRE_ENCRYPTED_RSA_USE_DS
 #if !defined(CONFIG_MBEDTLS_VER_4_X_SUPPORT)
     esp_ds_deinit_data_ctx();
 #endif /* CONFIG_MBEDTLS_VER_4_X_SUPPORT */

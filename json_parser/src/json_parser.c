@@ -260,7 +260,8 @@ static const char *json_tok_number(jparse_ctx_t *jctx, json_tok_t *tok, char *bu
 
 static int json_tok_to_int64(jparse_ctx_t *jctx, json_tok_t *tok, int64_t *val)
 {
-    char buf[JSON_INT_TEXT_MAX], *endptr;
+    char buf[JSON_INT_TEXT_MAX];
+    char *endptr;
     const char *s = json_tok_number(jctx, tok, buf, sizeof(buf), NULL);
     if (!s) {
         return OS_FAIL;
@@ -276,7 +277,8 @@ static int json_tok_to_int64(jparse_ctx_t *jctx, json_tok_t *tok, int64_t *val)
 
 static int json_tok_to_uint64(jparse_ctx_t *jctx, json_tok_t *tok, uint64_t *val)
 {
-    char buf[JSON_INT_TEXT_MAX], *endptr;
+    char buf[JSON_INT_TEXT_MAX];
+    char *endptr;
     const char *s = json_tok_number(jctx, tok, buf, sizeof(buf), NULL);
     /* strtoull() negates a number with a minus sign instead of failing */
     if (!s || *s == '-') {
@@ -293,7 +295,8 @@ static int json_tok_to_uint64(jparse_ctx_t *jctx, json_tok_t *tok, uint64_t *val
 
 static int json_tok_to_int(jparse_ctx_t *jctx, json_tok_t *tok, int *val)
 {
-    char buf[JSON_INT_TEXT_MAX], *endptr;
+    char buf[JSON_INT_TEXT_MAX];
+    char *endptr;
     const char *s = json_tok_number(jctx, tok, buf, sizeof(buf), NULL);
     if (!s) {
         return OS_FAIL;
@@ -310,7 +313,9 @@ static int json_tok_to_int(jparse_ctx_t *jctx, json_tok_t *tok, int *val)
 /* The token is an RFC number, so an infinite result can only mean overflow */
 static int json_tok_to_double(jparse_ctx_t *jctx, json_tok_t *tok, double *val)
 {
-    char buf[JSON_REAL_TEXT_MAX], *heap, *endptr;
+    char buf[JSON_REAL_TEXT_MAX];
+    char *heap;
+    char *endptr;
     const char *s = json_tok_number(jctx, tok, buf, sizeof(buf), &heap);
     if (!s) {
         return OS_FAIL;
@@ -327,7 +332,9 @@ static int json_tok_to_double(jparse_ctx_t *jctx, json_tok_t *tok, double *val)
 
 static int json_tok_to_float(jparse_ctx_t *jctx, json_tok_t *tok, float *val)
 {
-    char buf[JSON_REAL_TEXT_MAX], *heap, *endptr;
+    char buf[JSON_REAL_TEXT_MAX];
+    char *heap;
+    char *endptr;
     const char *s = json_tok_number(jctx, tok, buf, sizeof(buf), &heap);
     if (!s) {
         return OS_FAIL;

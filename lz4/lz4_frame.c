@@ -25,4 +25,5 @@
 #define MB *(1 << 20)
 #define GB *(1U << 30)
 
+// NOLINTNEXTLINE(bugprone-suspicious-include)
 #include "lz4/lib/lz4frame.c"

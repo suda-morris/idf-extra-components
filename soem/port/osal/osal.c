@@ -24,8 +24,8 @@ static void usec_to_timespec(int64_t usec, ec_timet *ts)
 /* Time format conversion, from (s, ns) to us. */
 static int64_t timespec_to_usec(const ec_timet *ts)
 {
-    return (int64_t)ts->tv_sec * 1000000 +
-           (int64_t)ts->tv_nsec / 1000;
+    return ((int64_t)ts->tv_sec * 1000000) +
+           ((int64_t)ts->tv_nsec / 1000);
 }
 
 /* Get monotonic time in (s, ns) format.
